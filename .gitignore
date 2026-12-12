@@ -1,0 +1,88 @@
+# ===== Système =====
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+venv/
+.venv/
+kv/
+.kv/
+env/
+ENV/
+
+# ===== Node.js =====
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.npm/
+.yarn/
+.pnp.*
+.pnp.js
+package-lock.json.bak
+
+# ===== Bases de données =====
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.mdb
+*.accdb
+*.dump
+*.sql.gz
+
+# ===== Environnement / secrets =====
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets.json
+
+# ===== Éditeurs =====
+.vscode/
+.idea/
+*.sublime-*
+
+# ===== Logs & cache =====
+*.log
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.next/
+.nuxt/
+.turbo/
+
+# ===== Termux / Android =====
+*.apk
+*.aab
+.termux/
+
+# ===== Divers =====
+tmp/
+*.tmp
+.spyproject
+*.tar
+src/k.tar
+*.tar
+src/kplonmi/upload_files

@@ -1,0 +1,9 @@
+{
+  "projectName": "KPLON MI",
+  "tagline": "Le mentorat entre étudiants, simplement.",
+  "apiUrl": "",
+  "apiPort": null,
+  "apiPrefix": "/api",
+  "allowAdminSignup": false,
+  "supportEmail": ""
+}

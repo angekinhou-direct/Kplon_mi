@@ -1,0 +1,4 @@
+.about-facts { display: grid; gap: var(--sp-1); margin: 0; }
+.about-facts div { display: flex; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-3) 0; border-bottom: 1px dashed var(--border); }
+.about-facts div:last-child { border-bottom: 0; }
+.about-facts dt { color: var(--muted); } .about-facts dd { margin: 0; text-align: right; font-weight: 650; }

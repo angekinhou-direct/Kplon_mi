@@ -1,0 +1,10 @@
+Je dois d'abord m'assurer de bien faire les tables principaux de la db.
+A savoir User, Message, group, conversation
+Acutellement je gère les comptes.
+Super, cette fois j'ai fini les création de comptes. Ah super taf.
+Pareil pour upload et downloads!!!
+
+
+masquer les erreurs, a faire plus tard, sinon le frontend envoie les erreurs sql bruts
+hola hola 
+pensé a masquer les token des logs avec un filtre uvicorn.

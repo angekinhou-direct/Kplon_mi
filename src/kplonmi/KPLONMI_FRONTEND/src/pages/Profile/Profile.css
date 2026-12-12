@@ -1,0 +1,8 @@
+.profile-head { display: flex; align-items: center; gap: var(--sp-5); flex-wrap: wrap; }
+.profile-head .avatar { border-width: 4px; box-shadow: 0 0 0 2px var(--primary), 0 16px 30px -12px var(--glow); }
+.profile-id { display: grid; grid-template-columns: max-content 1fr; gap: var(--sp-2) var(--sp-5); margin: 0; }
+.profile-id dt { color: var(--muted); } .profile-id dd { margin: 0; font-weight: 650; word-break: break-word; }
+.danger-zone { border-color: color-mix(in srgb, var(--danger) 40%, var(--border)); background: color-mix(in srgb, var(--danger-soft) 35%, var(--surface)); }
+.photo-edit { display: flex; align-items: center; gap: var(--sp-4); flex-wrap: wrap; }
+.photo-preview.photo-sm { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
+@media (max-width: 640px) { .profile-head { flex-direction: column; text-align: center; } .profile-id { grid-template-columns: 1fr; gap: 0 0; } .profile-id dt { margin-top: var(--sp-2); font-size: var(--fs-xs); } }

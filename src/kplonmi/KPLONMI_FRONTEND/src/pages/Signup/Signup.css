@@ -1,0 +1,20 @@
+.steps { display: flex; gap: var(--sp-2); margin-bottom: var(--sp-4); }
+.step { flex: 1; height: 6px; border-radius: var(--radius-full); background: var(--surface-3); overflow: hidden; position: relative; }
+.step::after { content: ""; position: absolute; inset: 0; background: var(--grad); transform: scaleX(0); transform-origin: left; transition: transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.step.is-done::after { transform: scaleX(1); }
+.step.is-done { background: var(--surface-3); }
+.step-label { font-size: var(--fs-sm); font-weight: 600; color: var(--muted); margin-bottom: var(--sp-4); }
+.role-card { text-align: left; width: 100%; background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius-lg); padding: var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-2); transition: border-color var(--ease), transform var(--ease-out), box-shadow var(--ease), background var(--ease); }
+.role-card:hover { border-color: color-mix(in srgb, var(--primary) 60%, var(--border)); transform: translateY(-2px); box-shadow: var(--shadow); }
+.role-card.is-selected { border-color: var(--primary); background: var(--primary-soft); box-shadow: 0 0 0 3px var(--primary-soft); }
+.role-card .role-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; background: var(--primary-soft); font-size: 1.9rem; }
+.role-card.is-selected .role-icon { background: var(--surface); }
+.photo-pick { display: flex; align-items: center; gap: var(--sp-4); flex-wrap: wrap; }
+.photo-preview { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 3px solid var(--surface); box-shadow: 0 0 0 2px var(--primary); background: var(--primary-soft); }
+.placement-group { border: 2px solid var(--border); border-radius: var(--radius); padding: var(--sp-3) var(--sp-4); cursor: pointer; display: flex; flex-direction: column; gap: var(--sp-2); transition: border-color var(--ease), background var(--ease); }
+.placement-group:hover { border-color: color-mix(in srgb, var(--primary) 50%, var(--border)); }
+.placement-group.is-selected { border-color: var(--primary); background: var(--primary-soft); }
+.placement-members { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.placement-member { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: 550; background: var(--surface-2); border-radius: var(--radius-full); padding: 2px 10px 2px 2px; }
+.nav-buttons { display: flex; justify-content: space-between; gap: var(--sp-3); margin-top: var(--sp-5); }
+@media (max-width: 640px) { .nav-buttons { position: sticky; bottom: calc(var(--bottomnav-h) * 0 + env(safe-area-inset-bottom)); background: var(--surface); padding-block: var(--sp-3); margin-inline: calc(var(--sp-4) * -1); padding-inline: var(--sp-4); border-top: 1px solid var(--border); } .nav-buttons .btn { flex: 1; } }

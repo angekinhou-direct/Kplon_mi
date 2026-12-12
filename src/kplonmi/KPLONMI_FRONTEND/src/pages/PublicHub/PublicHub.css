@@ -1,0 +1,5 @@
+.hub-toolbar { display: grid; grid-template-columns: 1fr auto auto; gap: var(--sp-3); }
+.hub-doc { display: flex; flex-direction: column; gap: var(--sp-3); }
+.drop { border: 2px dashed color-mix(in srgb, var(--primary) 35%, var(--border)); border-radius: var(--radius-lg); padding: var(--sp-6) var(--sp-5); text-align: center; background: var(--surface); transition: border-color var(--ease), background var(--ease), transform var(--ease-out); }
+.drop.is-over { border-color: var(--primary); background: var(--primary-soft); transform: scale(1.01); }
+@media (max-width: 640px) { .hub-toolbar { grid-template-columns: 1fr; } }

@@ -1,0 +1,5 @@
+.help-nav { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.help-section { scroll-margin-top: calc(var(--topbar-h) + var(--sp-4)); }
+.help-section ul { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: var(--sp-2); max-width: 70ch; }
+.help-section li::marker { color: var(--primary); }
+@media (max-width: 640px) { .help-nav { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scrollbar-width: none; } .help-nav > * { flex: none; } }

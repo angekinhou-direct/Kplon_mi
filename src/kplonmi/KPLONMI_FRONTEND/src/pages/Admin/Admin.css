@@ -1,0 +1,8 @@
+.admin-toolbar { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.admin-toolbar .input { flex: 1; min-width: min(100%, 200px); }
+.admin-toolbar .select { width: auto; }
+.select.select-auto { width: auto; }
+.cell-user { display: flex; align-items: center; gap: var(--sp-2); }
+.admin-actions { display: flex; flex-wrap: wrap; gap: var(--sp-1); justify-content: flex-end; }
+.member-line { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) 0; border-bottom: 1px dashed var(--border); flex-wrap: wrap; }
+@media (max-width: 640px) { .table .hide-sm, .table th.hide-sm { display: none; } .admin-actions { justify-content: flex-start; } }

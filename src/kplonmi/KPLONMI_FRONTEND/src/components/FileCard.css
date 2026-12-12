@@ -1,0 +1,8 @@
+.filecard { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; max-width: 320px; }
+.filecard-row { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+.filecard-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--primary-soft); font-size: 1.2rem; flex: none; }
+.filecard-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; }
+.filecard-preview { padding: 0; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--surface-2); cursor: zoom-in; }
+.filecard-preview img { display: block; width: 100%; max-height: 240px; object-fit: cover; transition: transform 500ms var(--ease-out); }
+.filecard-preview:hover img { transform: scale(1.03); }
+.filecard-compact { max-width: none; }

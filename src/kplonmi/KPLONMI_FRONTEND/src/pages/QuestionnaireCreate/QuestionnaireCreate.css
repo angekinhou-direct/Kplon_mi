@@ -1,0 +1,4 @@
+.qb-item { display: flex; flex-direction: column; gap: var(--sp-3); }
+.qb-head { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.qb-num { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--primary-soft); color: var(--primary); font-family: var(--font-display); font-weight: 800; flex: none; }
+.qb-actions { display: flex; gap: var(--sp-1); margin-left: auto; }

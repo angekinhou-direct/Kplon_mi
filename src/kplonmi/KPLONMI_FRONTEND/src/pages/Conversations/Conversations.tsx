@@ -5,7 +5,7 @@ import { useToast } from "@/context/ToastContext";
 import { useUnread } from "@/context/UnreadContext";
 import { confetti } from "@/components/confetti";
 import { useHotkeys } from "@/hooks/useHotkeys";
-import { ensureUsers, userName, useUsers, cacheUsers } from "@/api/usersCache";
+import { ensureUsers, userName, useUsers, cacheUsers, getUser } from "@/api/usersCache";
 import { errMsg } from "@/api/format";
 import type { Conversation, Group, GroupDetail, PublicUser } from "@/api/types";
 import Avatar from "@/components/Avatar";
@@ -162,7 +162,7 @@ export default function Conversations() {
           <>
             <header className="chat-head">
               <button className="btn btn-icon btn-ghost chat-back" onClick={() => select(null)} aria-label="Retour">←</button>
-              {group ? <span className="group-icon">{group.is_community ? "🌐" : "👥"}</span> : <Avatar path={peer != null ? undefined : undefined} name={title} />}
+              {group ? <span className="group-icon">{group.is_community ? "🌐" : "👥"}</span> : <Avatar path={peer != null ? getUser(peer)?.profile_path : undefined} name={title} />}
               <div className="grow"><h2 className="truncate">{peer != null ? <Link to={`/profile/${peer}`}>{title}</Link> : title}</h2><div className="chat-sub muted xs"><span className={`dot ${netOk ? "dot-ok" : "dot-warn"}`} />{netOk ? "En ligne" : "Reconnexion…"} · {sub}</div></div>
               {group && !group.is_community && <button className="btn btn-sm head-btn" onClick={() => setMembers((v) => !v)} aria-label="Membres" title="Membres">👥<span className="btn-label">Membres</span></button>}
               {canManage && <button className="btn btn-sm btn-ghost head-btn" onClick={() => setRename(group!.name)} title="Renommer" aria-label="Renommer">✏️</button>}

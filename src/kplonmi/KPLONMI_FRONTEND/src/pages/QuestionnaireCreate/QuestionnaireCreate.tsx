@@ -42,7 +42,7 @@ export default function QuestionnaireCreate() {
     try {
       const r = await createQuestionnaire(title, items, target, period);
       if (!r.success) return setError(r.message);
-      success("Questionnaire créé ✅");
+      success("Questionnaire créé");
       nav("/questionnaires");
     } catch (e) { setError(errMsg(e)); } finally { setBusy(false); }
   };
@@ -64,7 +64,7 @@ export default function QuestionnaireCreate() {
                 <span className="hint">{target === "public" ? "Tous les membres pourront répondre." : "Les bacheliers de ce groupe pourront répondre."}</span></div>
               <div className="field"><label htmlFor="p">Période</label><input id="p" className="input" type="month" value={period} onChange={(e) => setPeriod(e.target.value)} /></div>
             </div>
-            <div><button type="button" className="btn btn-sm btn-soft" onClick={() => setItems(monthlyTemplate())}>✨ Utiliser le modèle « satisfaction mensuelle »</button></div>
+            <div><button type="button" className="btn btn-sm btn-soft" onClick={() => setItems(monthlyTemplate())}>Utiliser le modèle « satisfaction mensuelle »</button></div>
           </div>
 
           {items.map((it, idx) => (
@@ -73,9 +73,9 @@ export default function QuestionnaireCreate() {
                 <span className="qb-num">{idx + 1}</span>
                 <select className="select select-auto" value={it.kind} onChange={(e) => patch(it.uid, { kind: e.target.value as DraftItem["kind"] })} aria-label="Type de question">{Object.entries(KIND_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
                 <div className="qb-actions">
-                  <button className="btn btn-icon btn-ghost btn-sm" onClick={() => move(idx, -1)} disabled={idx === 0} aria-label="Monter">↑</button>
-                  <button className="btn btn-icon btn-ghost btn-sm" onClick={() => move(idx, 1)} disabled={idx === items.length - 1} aria-label="Descendre">↓</button>
-                  <button className="btn btn-icon btn-ghost btn-sm" onClick={() => setItems((l) => l.filter((x) => x.uid !== it.uid))} aria-label="Supprimer">🗑️</button>
+                  <button className="btn btn-ghost btn-sm" onClick={() => move(idx, -1)} disabled={idx === 0}>Monter</button>
+                  <button className="btn btn-ghost btn-sm" onClick={() => move(idx, 1)} disabled={idx === items.length - 1}>Descendre</button>
+                  <button className="btn btn-ghost btn-sm" onClick={() => setItems((l) => l.filter((x) => x.uid !== it.uid))}>Supprimer</button>
                 </div>
               </div>
               <input className="input" maxLength={500} placeholder="Intitulé de la question" value={it.text} onChange={(e) => patch(it.uid, { text: e.target.value })} />
@@ -84,7 +84,7 @@ export default function QuestionnaireCreate() {
             </div>
           ))}
           <div className="row-between">
-            <button className="btn" onClick={() => items.length < 50 && setItems([...items, newItem("rating")])}>➕ Ajouter une question</button>
+            <button className="btn" onClick={() => items.length < 50 && setItems([...items, newItem("rating")])}>Ajouter une question</button>
             <button className="btn btn-primary btn-lg" onClick={submit} disabled={busy}>{busy ? "Création…" : "Publier le questionnaire"}</button>
           </div>
         </>

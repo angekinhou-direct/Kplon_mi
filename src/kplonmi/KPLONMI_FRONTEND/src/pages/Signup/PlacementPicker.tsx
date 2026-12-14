@@ -58,7 +58,7 @@ export default function PlacementPicker({ role, options, filiere, value, nameMax
                 <Avatar path={m.mentor.profile_path} name={m.mentor.username} size="md" />
                 <div className="grow">
                   <strong>{m.mentor.username}</strong> <Badge tone="primary">Mentor</Badge>
-                  <div className="muted small">Filière : {m.mentor.filiere}{m.mentor.filiere.toLowerCase() === fil && fil ? " ✅ comme toi" : ""}</div>
+                  <div className="muted small">Filière : {m.mentor.filiere}{m.mentor.filiere.toLowerCase() === fil && fil ? " (comme toi)" : ""}</div>
                 </div>
                 <Badge tone="success">{m.rest} place{m.rest > 1 ? "s" : ""}</Badge>
               </div>
@@ -81,7 +81,7 @@ export default function PlacementPicker({ role, options, filiere, value, nameMax
 
       {nothing ? (
         <section className="card card-sm card-flat stack-sm">
-          <EmptyState icon="🌱" title="Aucun groupe disponible">Crée le tien : {role === "mentor" ? "il t'attendra avec tes futurs bacheliers." : "un mentor pourra l'animer ensuite."}</EmptyState>
+          <EmptyState title="Aucun groupe disponible">Crée le tien : {role === "mentor" ? "il t'attendra avec tes futurs bacheliers." : "un mentor pourra l'animer ensuite."}</EmptyState>
           <div className="field">
             <label htmlFor="gname">Nom du groupe</label>
             <input id="gname" className="input" maxLength={nameMax} value={value?.kind === "new" ? value.name : ""} onChange={(e) => onChange({ kind: "new", name: e.target.value })} placeholder="Ex. Génie logiciel – promo 2026" />

@@ -38,7 +38,7 @@ export default function Reset() {
       }
       const r = await runReset(tab, f);
       if (!r.success) return setError(r.message);
-      success(tab === "password" ? "Mot de passe modifié. Connecte-toi avec le nouveau." : "Phrase secrète modifiée ✅");
+      success(tab === "password" ? "Mot de passe modifié. Connecte-toi avec le nouveau." : "Phrase secrète modifiée");
       if (tab === "password") nav("/login");
       else setF(EMPTY);
     } catch (err) {
@@ -105,7 +105,7 @@ export default function Reset() {
 
           <button className="btn btn-primary btn-lg" disabled={busy}>{busy ? "…" : tab === "question" ? "Afficher la question" : tab === "password" ? "Changer mon mot de passe" : "Changer la phrase"}</button>
         </form>
-        <p className="center mb-0"><Link to="/login">← Retour à la connexion</Link></p>
+        <p className="center mb-0"><Link to="/login">Retour à la connexion</Link></p>
       </div>
     </div>
   );

@@ -21,7 +21,7 @@ export const listMyGroups = () => core.post<ApiEnvelope<Group[]>>("group/mine");
 export function targetsFor(user: User, groups: Group[]): Target[] {
   const list = groups.filter((g) => !g.is_community && (user.acount_type === "admin" || g.mentor_id === user.id));
   const t = list.map((g) => ({ value: String(g.id), label: g.name }));
-  return user.acount_type === "admin" ? [{ value: "public", label: "🌍 Public (tout le monde)" }, ...t] : t;
+  return user.acount_type === "admin" ? [{ value: "public", label: "Public (tout le monde)" }, ...t] : t;
 }
 
 export function validateDraft(title: string, items: DraftItem[]): string | null {

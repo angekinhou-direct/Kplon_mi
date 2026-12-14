@@ -36,11 +36,8 @@ export function Loading({ variant = "page", label = "Chargement…" }: { variant
   );
 }
 
-export const EmptyState = ({ icon = "🗂️", title, children }: { icon?: string; title: string; children?: ReactNode }) => (
+export const EmptyState = ({ title, children }: { icon?: string; title: string; children?: ReactNode }) => (
   <div className="empty">
-    <div className="empty-icon" aria-hidden>
-      {icon}
-    </div>
     <h3>{title}</h3>
     {children && <div className="muted">{children}</div>}
   </div>

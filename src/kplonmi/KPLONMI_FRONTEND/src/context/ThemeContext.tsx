@@ -1,12 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 export const THEMES = [
-  { id: "clair", label: "Clair", swatch: "linear-gradient(135deg,#4f46e5,#9a5cf3)" },
-  { id: "sombre", label: "Sombre", swatch: "linear-gradient(135deg,#12152a,#8b82ff)" },
-  { id: "ocean", label: "Océan", swatch: "linear-gradient(135deg,#0369a1,#0891b2)" },
-  { id: "foret", label: "Forêt", swatch: "linear-gradient(135deg,#137a3b,#0d7f78)" },
-  { id: "aurore", label: "Aurore", swatch: "linear-gradient(135deg,#e11d48,#ea580c)" },
-  { id: "contraste", label: "Contraste élevé", swatch: "linear-gradient(135deg,#000 50%,#ffe600 50%)" },
+  { id: "clair", label: "Clair", swatch: "#2e7d32" },
+  { id: "sombre", label: "Sombre", swatch: "#121512" },
+  { id: "contraste", label: "Contraste élevé", swatch: "linear-gradient(90deg,#000 50%,#ffe600 50%)" },
 ] as const;
 
 export type ThemeId = (typeof THEMES)[number]["id"];
@@ -26,7 +23,10 @@ function systemTheme(): ThemeId {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [choice, setChoice] = useState<ThemeChoice>(() => (localStorage.getItem(KEY) as ThemeChoice) || "auto");
+  const [choice, setChoice] = useState<ThemeChoice>(() => {
+    const v = localStorage.getItem(KEY);          // un ancien thème supprimé (océan, aurore...) retombe sur « auto »
+    return v && (v === "auto" || THEMES.some((t) => t.id === v)) ? (v as ThemeChoice) : "auto";
+  });
   const [sys, setSys] = useState<ThemeId>(systemTheme);
   const applied: ThemeId = choice === "auto" ? sys : choice;
 
@@ -41,7 +41,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     document.documentElement.setAttribute("data-theme", applied);
     // La barre du navigateur mobile prend la couleur du thème
     const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bg || "#4f46e5");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bg || "#2e7d32");
   }, [applied]);
 
   const setTheme = useCallback((t: ThemeChoice) => {

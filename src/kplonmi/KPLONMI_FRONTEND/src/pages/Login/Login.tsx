@@ -51,10 +51,11 @@ export default function Login() {
 
   return (
     <div className="container auth-wrap">
-      <form className="card auth-card form" onSubmit={submit} noValidate>
-        <span className="auth-mark" aria-hidden="true">K</span>
-        <h1>Content de te revoir</h1>
-        <p className="auth-sub">Connecte-toi pour retrouver ton groupe.</p>
+      <form className="auth-card form" onSubmit={submit} noValidate>
+        <img className="auth-logo logo-light" src="/logo-lockup.png" width={820} height={232} alt="KPLON MI : guider, apprendre, réussir" />
+        <img className="auth-logo logo-dark" src="/logo-lockup-dark.png" width={820} height={232} alt="" aria-hidden="true" />
+        <h1>Connexion</h1>
+        <p className="auth-sub">Retrouve ton groupe de mentorat.</p>
         {error && <Alert>{error}</Alert>}
         <div className="field">
           <label htmlFor="username">Nom d'utilisateur</label>
@@ -69,7 +70,7 @@ export default function Login() {
           <label htmlFor="password">Mot de passe</label>
           <div className="row">
             <input id="password" className="input grow" type={showPwd ? "text" : "password"} autoComplete="current-password" required value={f.password} onChange={set("password")} />
-            <button type="button" className="btn btn-icon" onClick={() => setShowPwd((v) => !v)} aria-label={showPwd ? "Masquer" : "Afficher"}>{showPwd ? "🙈" : "👁️"}</button>
+            <button type="button" className="btn" onClick={() => setShowPwd((v) => !v)} aria-pressed={showPwd}>{showPwd ? "Masquer" : "Afficher"}</button>
           </div>
         </div>
         {showAdmin && (

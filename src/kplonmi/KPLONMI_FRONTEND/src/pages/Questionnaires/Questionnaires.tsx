@@ -61,7 +61,7 @@ export default function Questionnaires() {
     try {
       const r = await submitResponse(answering.id, items, values);
       if (!r.success) return setFormErr(r.message);
-      success("Merci ! Réponse enregistrée anonymement ✅");
+      success("Merci ! Réponse enregistrée anonymement");
       confetti(110);
       setAnswering(null);
       load();
@@ -94,12 +94,12 @@ export default function Questionnaires() {
     <div className="container page stack">
       <div className="page-head">
         <div><h1>Questionnaires</h1><p className="muted mb-0">Anonymes : personne ne sait qui a répondu quoi.</p></div>
-        {canManage && <Link to="/questionnaires/new" className="btn btn-primary">➕ Nouveau questionnaire</Link>}
+        {canManage && <Link to="/questionnaires/new" className="btn btn-primary">Nouveau questionnaire</Link>}
       </div>
       {error && <Alert>{error}</Alert>}
       <Tabs tabs={tabs} value={tab} onChange={setTab} />
       {loading ? <Loading variant="cards" /> : list.length === 0 ? (
-        <EmptyState icon={tab === "todo" ? "🎉" : "📝"} title={tab === "todo" ? "Rien à remplir pour l'instant" : "Aucun questionnaire ici"} />
+        <EmptyState title={tab === "todo" ? "Rien à remplir pour l'instant" : "Aucun questionnaire ici"} />
       ) : (
         <div className="grid grid-auto">
           {list.map((q) => (
@@ -108,14 +108,14 @@ export default function Questionnaires() {
               <div className="row-wrap"><Badge tone="primary">{scopeLabel(q)}</Badge>{q.period && <Badge>{periodLabel(q.period)}</Badge>}</div>
               <span className="muted xs">Par {q.owner?.username ?? "—"} · {fmtDate(q.created_at)}</span>
               {tab === "todo" && <button className="btn btn-primary" onClick={() => open(q)}>Répondre</button>}
-              {tab === "done" && <span className="muted small">✅ Merci, tu as déjà répondu.</span>}
+              {tab === "done" && <span className="muted small">Merci, tu as déjà répondu.</span>}
               {tab === "managed" && (
                 <>
                   <div className="muted small">{q.n_responses ?? 0} réponse{(q.n_responses ?? 0) > 1 ? "s" : ""} {(q.n_responses ?? 0) < (q.min_for_results ?? 3) && `(résultats dès ${q.min_for_results ?? 3})`}</div>
                   <div className="row-wrap">
-                    <button className="btn btn-sm btn-primary" onClick={() => showResults(q)}>📊 Résultats</button>
+                    <button className="btn btn-sm btn-primary" onClick={() => showResults(q)}>Résultats</button>
                     {q.is_open && <button className="btn btn-sm" onClick={() => setConfirm({ q, kind: "close" })}>Clôturer</button>}
-                    <button className="btn btn-sm btn-ghost" onClick={() => setConfirm({ q, kind: "delete" })}>🗑️</button>
+                    <button className="btn btn-sm btn-ghost" onClick={() => setConfirm({ q, kind: "delete" })}>Supprimer</button>
                   </div>
                 </>
               )}
@@ -127,7 +127,7 @@ export default function Questionnaires() {
       <Modal open={!!answering} wide title={answering?.title || "Questionnaire"} onClose={() => setAnswering(null)}
         footer={<><button className="btn" onClick={() => setAnswering(null)}>Annuler</button><button className="btn btn-primary" onClick={send} disabled={busy}>{busy ? "Envoi…" : "Envoyer"}</button></>}>
         {formErr && <Alert>{formErr}</Alert>}
-        <p className="muted small">🕶️ Tes réponses sont anonymes. * = obligatoire.</p>
+        <p className="muted small">Tes réponses sont anonymes. * = obligatoire.</p>
         {answering?.content?.items.map((it) => (
           <div key={it.id} className="q-item stack-sm">
             <div className="strong">{it.text}{it.required && " *"}</div>
@@ -155,7 +155,7 @@ export default function Questionnaires() {
                 <div className="strong">{it.text}</div>
                 {it.kind === "rating" && <>
                   <div className="row"><span className="stat-value res-big">{it.average ?? "—"}</span><span className="muted">/ 5 · {it.n} réponse(s)</span></div>
-                  {Object.entries(it.distribution ?? {}).map(([k, v]) => <div key={k} className="res-row"><span>{k} ★</span><div className="bar"><span style={{ width: `${it.n ? (v / it.n) * 100 : 0}%` }} /></div><span>{v}</span></div>)}
+                  {Object.entries(it.distribution ?? {}).map(([k, v]) => <div key={k} className="res-row"><span>Note {k}</span><div className="bar"><span style={{ width: `${it.n ? (v / it.n) * 100 : 0}%` }} /></div><span>{v}</span></div>)}
                 </>}
                 {it.kind === "choice" && Object.entries(it.counts ?? {}).map(([k, v]) => <div key={k} className="res-row res-row-choice"><span className="truncate">{k}</span><div className="bar"><span style={{ width: `${it.n ? (v / it.n) * 100 : 0}%` }} /></div><span>{v}</span></div>)}
                 {it.kind === "text" && ((it.comments?.length ?? 0) ? it.comments!.map((c, i) => <div key={i} className="res-comment">{c}</div>) : <span className="muted small">Aucun commentaire.</span>)}

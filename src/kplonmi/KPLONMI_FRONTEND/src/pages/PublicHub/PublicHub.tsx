@@ -41,7 +41,7 @@ export default function PublicHub() {
     setUploading(true);
     try {
       const r = await uploadPublicDocs(list);
-      r.success ? success(`${list.length} document(s) publié(s) ✅`) : toastError("Certains fichiers n'ont pas pu être envoyés.");
+      r.success ? success(`${list.length} document(s) publié(s)`) : toastError("Certains fichiers n'ont pas pu être envoyés.");
       load();
     } catch (e) { toastError(errMsg(e)); } finally { setUploading(false); }
   };
@@ -60,7 +60,7 @@ export default function PublicHub() {
       {canPublish(user) ? (
         <div className={`drop ${over ? "is-over" : ""}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); upload(e.dataTransfer.files); }}>
           <p className="mb-2">Glisse des fichiers ici ou</p>
-          <label className="btn btn-primary" htmlFor="hub-up">{uploading ? "Envoi…" : "📎 Publier des documents"}</label>
+          <label className="btn btn-primary" htmlFor="hub-up">{uploading ? "Envoi…" : "Publier des documents"}</label>
           <input id="hub-up" className="sr-only" type="file" multiple disabled={uploading} onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
         </div>
             ) : null}
@@ -68,11 +68,11 @@ export default function PublicHub() {
       <div className="hub-toolbar">
         <input data-search className="input" type="search" placeholder="Rechercher un document ou un auteur…  ( / )" value={q} onChange={(e) => setQ(e.target.value)} />
         <select className="select" value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label="Trier"><option value="recent">Plus récents</option><option value="old">Plus anciens</option><option value="name">Nom (A–Z)</option></select>
-        <button className="btn" onClick={load}>↻ Actualiser</button>
+        <button className="btn" onClick={load}>Actualiser</button>
       </div>
 
       {loading ? <Loading variant="cards" /> : shown.length === 0 ? (
-        <EmptyState icon="📚" title={items.length ? "Aucun résultat" : "Aucun document pour l'instant"}>{items.length ? "Essaie un autre mot-clé." : "Les premières ressources apparaîtront ici."}</EmptyState>
+        <EmptyState title={items.length ? "Aucun résultat" : "Aucun document pour l'instant"}>{items.length ? "Essaie un autre mot-clé." : "Les premières ressources apparaîtront ici."}</EmptyState>
       ) : (
         <div className="grid grid-auto">
           {shown.map((d) => (
@@ -82,7 +82,7 @@ export default function PublicHub() {
                 <Link to={`/profile/${d.sender_id}`} className="row small"><Avatar path={userOf(d.sender_id)?.profile_path} name={nameOf(d.sender_id) || "?"} size="xs" /><span className="truncate">{nameOf(d.sender_id) || "Utilisateur supprimé"}</span></Link>
                 <span className="muted xs">{fmtDate(d.created_at)}</span>
               </div>
-              {canDelete(user, d) && <button className="btn btn-sm btn-ghost" onClick={() => setToDelete(d)}>🗑️ Supprimer</button>}
+              {canDelete(user, d) && <button className="btn btn-sm btn-ghost" onClick={() => setToDelete(d)}>Supprimer</button>}
             </div>
           ))}
         </div>

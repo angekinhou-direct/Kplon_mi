@@ -27,8 +27,8 @@ export default function Modal({ open, title, onClose, children, footer, wide }: 
       <div className={`modal ${wide ? "modal-wide" : ""}`} role="dialog" aria-modal="true" aria-label={title}>
         <header className="modal-head">
           <h2>{title}</h2>
-          <button className="btn btn-ghost btn-icon" onClick={onClose} aria-label="Fermer">
-            ✕
+          <button className="btn btn-ghost btn-sm" onClick={onClose}>
+            Fermer
           </button>
         </header>
         <div className="modal-body">{children}</div>

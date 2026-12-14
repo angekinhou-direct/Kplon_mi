@@ -2,7 +2,7 @@
    - Il garde en cache la « coquille » de l'appli (pages, scripts, polices) : elle s'ouvre même hors ligne.
    - Il ne touche JAMAIS à l'API (/api), aux WebSockets ni aux autres sites : les données restent toujours fraîches.
    Pour forcer une mise à jour du cache après un déploiement : changer VERSION. */
-const VERSION = "kplonmi-v3";
+const VERSION = "kplonmi-v4";
 const SHELL = ["/", "/manifest.json", "/icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {

@@ -62,7 +62,7 @@ export default function Conversations() {
   const chat = useChat({
     me: me!, selected,
     onUnknownConversation: reloadLists,
-    onNotification: (ev, data) => { if (ev === "mentor_joined") { toast("Un mentor a rejoint un groupe 🎉"); confetti(90); reloadLists(); if (data && selected?.kind === "group") chat.reloadKey(selected); } },
+    onNotification: (ev, data) => { if (ev === "mentor_joined") { toast("Un mentor a rejoint un groupe"); confetti(90); reloadLists(); if (data && selected?.kind === "group") chat.reloadKey(selected); } },
     onError: (m) => toastError(m),
     initialUnread: unreadCtx.counts, onUnreadChange: unreadCtx.setCounts,
   });
@@ -115,7 +115,7 @@ export default function Conversations() {
   const onFiles = async (files: File[]) => {
     if (!selected || !files.length) return;
     setUploading(true);
-    try { await sendFiles(selected, files, receivers); success("Fichier envoyé ✅"); }
+    try { await sendFiles(selected, files, receivers); success("Fichier envoyé"); }
     catch (e) { toastError(errMsg(e)); } finally { setUploading(false); }
   };
 
@@ -157,18 +157,18 @@ export default function Conversations() {
       <section className="chat-main">
         {error && <Alert>{error}</Alert>}
         {!selected || (!group && !conv) ? (
-          <div className="chat-empty"><div className="center"><div className="chat-empty-icon">💬</div><h2>Choisis une conversation</h2><p className="muted">Alt+↑ / Alt+↓ pour naviguer · <kbd>?</kbd> pour les raccourcis</p></div></div>
+          <div className="chat-empty"><div className="center"><h2>Choisis une conversation</h2><p className="muted">Alt+↑ / Alt+↓ pour naviguer · <kbd>?</kbd> pour les raccourcis</p></div></div>
         ) : (
           <>
             <header className="chat-head">
-              <button className="btn btn-icon btn-ghost chat-back" onClick={() => select(null)} aria-label="Retour">←</button>
-              {group ? <span className="group-icon">{group.is_community ? "🌐" : "👥"}</span> : <Avatar path={peer != null ? getUser(peer)?.profile_path : undefined} name={title} />}
+              <button className="btn btn-ghost chat-back" onClick={() => select(null)}>Retour</button>
+              {group ? <span className="group-icon">{group.name.slice(0, 1).toUpperCase()}</span> : <Avatar path={peer != null ? getUser(peer)?.profile_path : undefined} name={title} />}
               <div className="grow"><h2 className="truncate">{peer != null ? <Link to={`/profile/${peer}`}>{title}</Link> : title}</h2><div className="chat-sub muted xs"><span className={`dot ${netOk ? "dot-ok" : "dot-warn"}`} />{netOk ? "En ligne" : "Reconnexion…"} · {sub}</div></div>
-              {group && !group.is_community && <button className="btn btn-sm head-btn" onClick={() => setMembers((v) => !v)} aria-label="Membres" title="Membres">👥<span className="btn-label">Membres</span></button>}
-              {canManage && <button className="btn btn-sm btn-ghost head-btn" onClick={() => setRename(group!.name)} title="Renommer" aria-label="Renommer">✏️</button>}
-              {!(group?.is_community) && !(isAdmin && group) && <button className="btn btn-sm btn-ghost head-btn" onClick={() => setLeave(true)} title="Quitter" aria-label="Quitter">🚪</button>}
+              {group && !group.is_community && <button className="btn btn-sm head-btn" onClick={() => setMembers((v) => !v)} aria-label="Membres" title="Membres"><span className="btn-label">Membres</span></button>}
+              {canManage && <button className="btn btn-sm btn-ghost head-btn" onClick={() => setRename(group!.name)} title="Renommer" aria-label="Renommer">Renommer</button>}
+              {!(group?.is_community) && !(isAdmin && group) && <button className="btn btn-sm btn-ghost head-btn" onClick={() => setLeave(true)} title="Quitter" aria-label="Quitter">Quitter</button>}
             </header>
-            <div className="chat-tabs"><Tabs tabs={[{ id: "chat" as PaneTab, label: "💬 Discussion" }, { id: "hub" as PaneTab, label: group ? "📚 Hub" : "📎 Fichiers" }]} value={tab} onChange={setTab} /></div>
+            <div className="chat-tabs"><Tabs tabs={[{ id: "chat" as PaneTab, label: "Discussion" }, { id: "hub" as PaneTab, label: group ? "Hub" : "Fichiers" }]} value={tab} onChange={setTab} /></div>
             <div className="chat-body">
               {tab === "hub" && selected ? <HubPane key={keyOf(selected)} sel={selected} me={me} /> : (
                 <ChatPane key={selected ? keyOf(selected) : "none"} messages={chat.messages} pending={chat.pending} meId={me.id} loading={chat.loading} error={chat.loadError} netOk={netOk}
@@ -176,7 +176,7 @@ export default function Conversations() {
               )}
               {members && group && (
                 <aside className="members-panel" aria-label="Membres">
-                  <div className="row-between mb-2"><h3 className="mb-0">Membres</h3><button className="btn btn-icon btn-ghost btn-sm" onClick={() => setMembers(false)}>✕</button></div>
+                  <div className="row-between mb-2"><h3 className="mb-0">Membres</h3><button className="btn btn-ghost btn-sm" onClick={() => setMembers(false)}>Fermer</button></div>
                   {!detail ? <Loading variant="list" /> : <div className="stack-sm">
                     {detail.mentor && <Link to={`/profile/${detail.mentor.id}`} className="row"><Avatar path={detail.mentor.profile_path} name={detail.mentor.username} size="sm" /><span><strong>{detail.mentor.username}</strong><br /><span className="muted xs">Mentor</span></span></Link>}
                     {detail.members.map((m) => <Link key={m.id} to={`/profile/${m.id}`} className="row"><Avatar path={m.profile_path} name={m.username} size="sm" /><span>{m.username}<br /><span className="muted xs">{m.filiere}</span></span></Link>)}

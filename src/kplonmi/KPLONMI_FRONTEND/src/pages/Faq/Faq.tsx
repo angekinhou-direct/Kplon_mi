@@ -17,7 +17,7 @@ export default function Faq() {
         <Link to="/help" className="btn btn-sm">Guide d'aide</Link>
       </div>
       <input data-search className="input" type="search" placeholder="Rechercher une question…  ( / )" value={q} onChange={(e) => setQ(e.target.value)} />
-      {items.length === 0 && <EmptyState icon="🔎" title="Aucun résultat">Essaie un autre mot, ou consulte le guide d'aide.</EmptyState>}
+      {items.length === 0 && <EmptyState title="Aucun résultat">Essaie un autre mot, ou consulte le guide d'aide.</EmptyState>}
       {items.map((f) => (
         <details key={f.q} className="faq-item">
           <summary>{f.q}</summary>

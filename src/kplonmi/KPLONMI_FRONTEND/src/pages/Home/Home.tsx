@@ -1,4 +1,3 @@
-import type React from "react";
 import { Link } from "react-router-dom";
 import { useInstall } from "@/hooks/useInstall";
 import { useAuth } from "@/context/AuthContext";
@@ -17,19 +16,18 @@ export default function Home() {
       <div className="container page stack-lg">
         <div className="page-head">
           <div>
-            <h1 className="home-greet">Bonjour {user.username} 👋</h1>
+            <h1>Bonjour {user.username}</h1>
             <p className="muted mb-0">Connecté en tant que {ROLE_LABEL[user.acount_type]} · {cfg.projectName}</p>
           </div>
         </div>
-        <div className="grid grid-auto">
+        <nav className="quick-list" aria-label="Accès rapides">
           {quickLinks(user.acount_type).map((q) => (
-            <Link key={q.to} to={q.to} className="card card-clickable home-quick">
-              <div className="home-icon">{q.icon}</div>
-              <h3>{q.label}</h3>
-              <p className="muted small mb-0">{q.hint}</p>
+            <Link key={q.to} to={q.to} className="quick-item">
+              <strong>{q.label}</strong>
+              <span className="muted small">{q.hint}</span>
             </Link>
           ))}
-        </div>
+        </nav>
         <p className="muted small">
           Astuce : appuie sur <kbd>?</kbd> pour voir tous les raccourcis clavier.
         </p>
@@ -41,62 +39,51 @@ export default function Home() {
     <>
       <section className="home-hero">
         <div className="container hero-grid">
-          <div>
-            <h1>Réussis ta première année, pas seul·e.</h1>
-            <p className="hero-lead">{cfg.tagline} Un mentor et un petit groupe t'accompagnent de l'été avant la rentrée jusqu'aux partiels.</p>
+          <div className="hero-text">
+            <h1>Un étudiant de ta filière t'aide à réussir ta première année.</h1>
+            <p className="hero-lead">
+              Tu rejoins un groupe de 5 à 7 bacheliers, guidé par un mentor qui a déjà validé sa première année.
+              Du dernier été avant la rentrée jusqu'aux partiels.
+            </p>
             <div className="home-cta">
               <Link to="/signup" className="btn btn-primary btn-lg">Créer mon compte</Link>
               <Link to="/login" className="btn btn-lg">Me connecter</Link>
-              {canInstall && <button className="btn btn-lg btn-ghost" onClick={install}>📲 Installer l'appli</button>}
+              {canInstall && <button className="btn btn-lg btn-ghost" onClick={install}>Installer l'appli</button>}
             </div>
           </div>
-          <div className="hero-chat" aria-hidden="true">
-            <div className="hero-chat-head">
-              <span className="group-icon">👥</span>
-              <div>
-                <div className="strong">Groupe Maths-Info</div>
-                <div className="muted xs">1 mentor · 6 bacheliers</div>
-              </div>
-            </div>
-            <div className="hero-chat-body">
-              <div className="hero-msg" style={{ "--i": 0 } as React.CSSProperties}>
-                <span className="avatar avatar-sm"><span className="avatar-fallback">AM</span></span>
-                <div className="bubble"><span className="who">Amina · mentor</span>Bienvenue ! Posez-moi toutes vos questions sur les TD. 😊</div>
-              </div>
-              <div className="hero-msg mine" style={{ "--i": 1 } as React.CSSProperties}>
-                <div className="bubble">Comment organiser mes révisions de partiels ?</div>
-              </div>
-              <div className="hero-msg" style={{ "--i": 2 } as React.CSSProperties}>
-                <span className="avatar avatar-sm"><span className="avatar-fallback">AM</span></span>
-                <div className="bubble"><span className="who">Amina · mentor</span>Je t'ai ajouté mes fiches dans le hub 📚</div>
-              </div>
-              <div className="hero-msg" style={{ "--i": 3 } as React.CSSProperties}>
-                <span className="avatar avatar-sm"><span className="avatar-fallback">KO</span></span>
-                <span className="hero-typing"><i /><i /><i /></span>
-              </div>
-            </div>
-          </div>
+          <figure className="hero-figure">
+            <img src="/logo-mark.png" width={343} height={345} alt="Deux personnes gravissent une pente : l'une tend la main à l'autre." />
+          </figure>
         </div>
       </section>
-      <div className="container page stack-lg">
-        <div className="grid grid-2">
+
+      <section className="home-section"><div className="container home-split">
+        <h2>Comment ça marche</h2>
+        <ol className="home-steps">
+          {STEPS.map((s) => (
+            <li key={s}>{s}</li>
+          ))}
+        </ol>
+      </div></section>
+
+      <section className="home-section"><div className="container home-split">
+        <h2>Ce que tu trouves dans l'appli</h2>
+        <dl className="home-features">
           {FEATURES.map((f) => (
-            <div key={f.title} className="card home-feature">
-              <div className="home-icon">{f.icon}</div>
-              <h3>{f.title}</h3>
-              <p className="muted mb-0">{f.text}</p>
+            <div key={f.title}>
+              <dt>{f.title}</dt>
+              <dd>{f.text}</dd>
             </div>
           ))}
+        </dl>
+      </div></section>
+
+      <section className="home-final">
+        <div className="container home-final-inner">
+          <p>Tu entres à l'université cette année ? Ton groupe t'attend.</p>
+          <Link to="/signup" className="btn btn-primary btn-lg">Créer mon compte</Link>
         </div>
-        <div className="card">
-          <h2>Comment ça marche ?</h2>
-          <ol className="home-steps">
-            {STEPS.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ol>
-        </div>
-      </div>
+      </section>
     </>
   );
 }

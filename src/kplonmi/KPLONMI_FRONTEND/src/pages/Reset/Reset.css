@@ -1,2 +1,2 @@
-.reset-card { max-width: 540px; margin-inline: auto; border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); }
+.reset-card { max-width: 540px; margin-inline: auto; border-radius: var(--radius-lg);  }
 .reset-question { padding: var(--sp-4); border-radius: var(--radius); background: var(--primary-soft); border: 1px solid color-mix(in srgb, var(--primary) 25%, var(--border)); font-weight: 600; }

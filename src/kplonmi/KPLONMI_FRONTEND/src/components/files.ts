@@ -20,13 +20,13 @@ export const isImageName = (name: string) => /\.(png|jpe?g|gif|webp)$/i.test(nam
 
 export function fileIcon(name: string): string {
   const n = name.toLowerCase();
-  if (isImageName(n)) return "🖼️";
-  if (/\.pdf$/.test(n)) return "📕";
-  if (/\.(docx?|odt|rtf|txt|md)$/.test(n)) return "📄";
-  if (/\.(xlsx?|csv|ods)$/.test(n)) return "📊";
-  if (/\.(pptx?|odp)$/.test(n)) return "📽️";
-  if (/\.(zip|rar|7z|tar|gz)$/.test(n)) return "🗜️";
-  if (/\.(mp3|wav|ogg|m4a)$/.test(n)) return "🎵";
-  if (/\.(mp4|mov|avi|mkv|webm)$/.test(n)) return "🎬";
-  return "📎";
+  if (isImageName(n)) return "IMG";
+  if (/\.pdf$/.test(n)) return "PDF";
+  if (/\.(docx?|odt|rtf|txt|md)$/.test(n)) return "DOC";
+  if (/\.(xlsx?|csv|ods)$/.test(n)) return "XLS";
+  if (/\.(pptx?|odp)$/.test(n)) return "PPT";
+  if (/\.(zip|rar|7z|tar|gz)$/.test(n)) return "ZIP";
+  if (/\.(mp3|wav|ogg|m4a)$/.test(n)) return "AUDIO";
+  if (/\.(mp4|mov|avi|mkv|webm)$/.test(n)) return "VIDÉO";
+  return "FICHIER";
 }

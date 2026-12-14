@@ -58,8 +58,8 @@ export default function Layout() {
       <header className="topbar">
         <div className="container topbar-inner">
           <Link to="/" className="brand">
-            <span className="brand-logo" aria-hidden="true">K</span>
-            <span className="brand-name">{name}</span>
+            <img className="brand-wordmark brand-wordmark--light" src="/logo-wordmark.png" alt={name} />
+            <img className="brand-wordmark brand-wordmark--dark" src="/logo-wordmark-dark.png" alt="" aria-hidden="true" />
           </Link>
 
           <nav className="nav-desktop" aria-label="Navigation principale">

@@ -75,7 +75,7 @@ export default function Profile() {
       if (r.token) setToken(r.token); // le username a changé : le token aussi
       await reload();
       setEdit(false);
-      success("Profil mis à jour ✅");
+      success("Profil mis à jour");
     } catch (e2) {
       setFormErr(errMsg(e2));
     } finally {
@@ -92,7 +92,7 @@ export default function Profile() {
       const r = await changePassword(pwd.old, pwd.next);
       if (!r.success) return setDlgErr(r.message);
       setPwdOpen(false); setPwd({ old: "", next: "", confirm: "" });
-      success("Mot de passe modifié ✅");
+      success("Mot de passe modifié");
     } catch (e2) { setDlgErr(errMsg(e2)); } finally { setBusy(false); }
   };
 
@@ -105,7 +105,7 @@ export default function Profile() {
       const r = await changeSecret(me, sec);
       if (!r.success) return setDlgErr(r.message);
       setSecOpen(false); setSec({ which: 1, password: "", otherSecret: "", newSecret: "" });
-      success("Phrase secrète modifiée ✅");
+      success("Phrase secrète modifiée");
     } catch (e2) { setDlgErr(errMsg(e2)); } finally { setBusy(false); }
   };
 
@@ -154,8 +154,8 @@ export default function Profile() {
           <span className="muted small">Membre depuis {fmtDate(user.created_at)}</span>
         </div>
         <div className="row-wrap">
-          {own && !edit && <button className="btn btn-primary" onClick={startEdit} title="Raccourci : E">✏️ Modifier</button>}
-          {!own && <button className="btn btn-primary" onClick={message}>💬 Envoyer un message</button>}
+          {own && !edit && <button className="btn btn-primary" onClick={startEdit} title="Raccourci : E">Modifier</button>}
+          {!own && <button className="btn btn-primary" onClick={message}>Envoyer un message</button>}
           {!own && <Link to="/conversations" className="btn">Retour</Link>}
         </div>
       </div>
@@ -167,7 +167,7 @@ export default function Profile() {
           <div className="photo-edit">
             <Avatar path={preview ? null : user.profile_path} name={user.username} size="lg" />
             {preview && <img className="photo-preview photo-sm" src={preview} alt="Nouvelle photo" />}
-            <div className="stack-sm"><label className="btn btn-sm" htmlFor="p-photo">📷 Changer la photo</label><input id="p-photo" className="sr-only" type="file" accept="image/*" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} /><span className="hint">5 Mo max.</span></div>
+            <div className="stack-sm"><label className="btn btn-sm" htmlFor="p-photo">Changer la photo</label><input id="p-photo" className="sr-only" type="file" accept="image/*" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} /><span className="hint">5 Mo max.</span></div>
           </div>
           <div className="field"><label htmlFor="p-user">Nom d'utilisateur (public)</label><input id="p-user" className="input" {...f("username")} /><span className="hint">Si tu le changes, tu restes connecté.</span></div>
           <div className="form-row"><div className="field"><label>Prénom</label><input className="input" {...f("prenom")} /></div><div className="field"><label>Nom</label><input className="input" {...f("nom")} /></div></div>
@@ -197,7 +197,7 @@ export default function Profile() {
         <>
           <div className="card stack">
             <h2>Sécurité</h2>
-            <div className="row-wrap"><button className="btn" onClick={() => { setDlgErr(""); setPwdOpen(true); }}>🔑 Changer mon mot de passe</button><button className="btn" onClick={() => { setDlgErr(""); setSecOpen(true); }}>🗝️ Changer une phrase secrète</button><button className="btn" onClick={() => { setDlgErr(""); setQAnswer(undefined); setQf({ which: 1, password: "", secret: "" }); setQOpen(true); }}>❓ Voir mes questions secrètes</button></div>
+            <div className="row-wrap"><button className="btn" onClick={() => { setDlgErr(""); setPwdOpen(true); }}>Changer mon mot de passe</button><button className="btn" onClick={() => { setDlgErr(""); setSecOpen(true); }}>Changer une phrase secrète</button><button className="btn" onClick={() => { setDlgErr(""); setQAnswer(undefined); setQf({ which: 1, password: "", secret: "" }); setQOpen(true); }}>Voir mes questions secrètes</button></div>
           </div>
           <div className="card danger-zone stack-sm">
             <h2>Zone dangereuse</h2>

@@ -1,5 +1,5 @@
 /* Conversations.css — deux colonnes (liste | discussion) sur grand écran, une seule à la fois sur mobile. */
-.chat-shell { display: grid; grid-template-columns: clamp(280px, 28vw, 360px) minmax(0, 1fr); height: calc(100dvh - var(--topbar-h) - 2 * var(--sp-4)); max-width: 1360px; margin: var(--sp-4) auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); overflow: hidden; width: calc(100% - 2 * var(--gutter)); }
+.chat-shell { display: grid; grid-template-columns: clamp(280px, 28vw, 360px) minmax(0, 1fr); height: calc(100dvh - var(--topbar-h) - 2 * var(--sp-4)); max-width: 1360px; margin: var(--sp-4) auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);  overflow: hidden; width: calc(100% - 2 * var(--gutter)); }
 .chat-side { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--border); background: var(--surface); }
 .chat-side-head { padding: var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-2); border-bottom: 1px solid var(--border); }
 .chat-side-body { overflow-y: auto; flex: 1; padding: var(--sp-2); }
@@ -9,7 +9,7 @@
 .side-item.is-active { background: var(--primary-soft); }
 .side-item .grow { min-width: 0; }
 .side-badge { background: var(--grad); color: var(--primary-contrast); border-radius: var(--radius-full); font-size: var(--fs-xs); font-weight: 700; min-width: 22px; padding: 1px 7px; text-align: center; }
-.group-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 16px; background: var(--primary-soft); font-size: 1.25rem; flex: none; }
+.group-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius); background: var(--primary-soft); color: var(--primary); font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; flex: none; }
 
 .chat-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; }
 .chat-head { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--border); background: var(--surface); }
@@ -27,7 +27,7 @@
 @keyframes msg-in { from { opacity: 0; transform: translateY(8px); } }
 .msg.mine { align-self: flex-end; flex-direction: row-reverse; }
 .msg.system { align-self: center; max-width: 90%; }
-.bubble { padding: 0.55rem 0.9rem; border-radius: 18px; background: var(--bubble-other); border: 1px solid var(--border); overflow-wrap: anywhere; white-space: pre-wrap; min-width: 0; box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.05); }
+.bubble { padding: 0.55rem 0.9rem; border-radius: var(--radius-lg); background: var(--bubble-other); border: 1px solid var(--border); overflow-wrap: anywhere; white-space: pre-wrap; min-width: 0; box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.05); }
 .msg.mine .bubble { background: var(--bubble-mine); color: var(--bubble-mine-text); border-color: transparent; border-bottom-right-radius: 5px; box-shadow: 0 6px 16px -8px var(--glow); }
 .msg:not(.mine):not(.system) .bubble { border-bottom-left-radius: 5px; }
 .msg.system .bubble { background: var(--info-soft); font-size: var(--fs-sm); text-align: center; border-radius: var(--radius); box-shadow: none; }
@@ -38,12 +38,11 @@
 .msg.failed .bubble { outline: 2px solid var(--danger); }
 .pending-note { font-size: var(--fs-xs); color: var(--muted); align-self: flex-end; display: flex; gap: var(--sp-2); align-items: center; }
 .composer { display: flex; align-items: flex-end; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border-top: 1px solid var(--border); background: var(--surface); }
-.composer textarea { flex: 1; resize: none; max-height: 140px; min-height: 46px; border-radius: 23px; padding-inline: 1.1rem; }
+.composer textarea { flex: 1; resize: none; max-height: 140px; min-height: 46px; border-radius: var(--radius-lg); padding-inline: 1.1rem; }
 .composer .btn { border-radius: 50%; }
 .net-banner { padding: 0.4rem var(--sp-4); font-size: var(--fs-xs); font-weight: 600; text-align: center; background: var(--warning-soft); color: var(--warning); }
 .members-panel { width: 260px; border-left: 1px solid var(--border); overflow-y: auto; padding: var(--sp-3); flex: none; background: var(--surface); }
 .chat-empty { flex: 1; display: grid; place-items: center; padding: var(--sp-5); background: var(--bg); }
-.chat-empty-icon { display: grid; place-items: center; width: 84px; height: 84px; margin: 0 auto var(--sp-3); border-radius: 28px; background: var(--primary-soft); font-size: 2.6rem; }
 .hub-pane { flex: 1; overflow-y: auto; padding: var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-3); background: var(--bg); }
 .chat-tabs { padding: 0 var(--sp-4); background: var(--surface); }
 

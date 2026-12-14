@@ -46,7 +46,7 @@ export default function UsersTab({ meId }: { meId: number }) {
     setBusy(true);
     try {
       place.acount_type === "mentor" ? await addMentor(Number(groupId), place.id, false) : await addUsers(Number(groupId), [place.id]);
-      success(`${place.username} ajouté au groupe ✅`); setPlace(null); setGroupId(""); load();
+      success(`${place.username} ajouté au groupe`); setPlace(null); setGroupId(""); load();
     } catch (e) { toastError(errMsg(e)); } finally { setBusy(false); }
   };
 
@@ -62,10 +62,10 @@ export default function UsersTab({ meId }: { meId: number }) {
       <div className="admin-toolbar">
         <input data-search className="input" type="search" placeholder="Nom d'utilisateur, nom, email, filière…  ( / )" value={q} onChange={(e) => setQ(e.target.value)} />
         <select className="select" value={role} onChange={(e) => setRole(e.target.value as Role | "")} aria-label="Rôle"><option value="">Tous les rôles</option><option value="mentoré">Bacheliers</option><option value="mentor">Mentors</option><option value="admin">Admin</option></select>
-        <button className="btn" onClick={load}>↻</button>
+        <button className="btn" onClick={load}>Actualiser</button>
       </div>
       <p className="muted small mb-0">{shown.length} utilisateur(s)</p>
-      {loading ? <Loading variant="list" /> : shown.length === 0 ? <EmptyState icon="🔎" title="Aucun utilisateur" /> : (
+      {loading ? <Loading variant="list" /> : shown.length === 0 ? <EmptyState title="Aucun utilisateur" /> : (
         <div className="table-wrap"><table className="table">
           <thead><tr><th>Utilisateur</th><th>Rôle</th><th className="hide-sm">Identité</th><th className="hide-sm">Contact</th><th className="hide-sm">Inscrit</th><th /></tr></thead>
           <tbody>{shown.map((u) => (
@@ -76,9 +76,9 @@ export default function UsersTab({ meId }: { meId: number }) {
               <td className="hide-sm"><span className="small">{u.email}<br />{u.telephone}</span></td>
               <td className="hide-sm">{fmtDate(u.created_at)}</td>
               <td><div className="admin-actions">
-                {u.id !== meId && <button className="btn btn-sm" onClick={() => message(u)}>💬</button>}
+                {u.id !== meId && <button className="btn btn-sm" onClick={() => message(u)}>Message</button>}
                 {u.acount_type !== "admin" && <button className="btn btn-sm" onClick={() => { setPlace(u); setGroupId(""); }}>Placer</button>}
-                {u.acount_type !== "admin" && <button className="btn btn-sm btn-ghost" onClick={() => setDel(u)} aria-label={`Supprimer ${u.username}`}>🗑️</button>}
+                {u.acount_type !== "admin" && <button className="btn btn-sm btn-ghost" onClick={() => setDel(u)} aria-label={`Supprimer ${u.username}`}>Supprimer</button>}
               </div></td>
             </tr>
           ))}</tbody>

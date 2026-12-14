@@ -1,18 +1,17 @@
 /* Layout.css — structure générale : barre du haut, navigation mobile, pied de page. */
 .shell { position: relative; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
-/* Halo d'ambiance en haut de toutes les pages (couleurs = --mesh-1/2 du thème) */
-.shell::before { content: ""; position: absolute; inset: 0 0 auto 0; height: min(70vh, 560px); pointer-events: none; z-index: 0;
-  background: radial-gradient(60% 70% at 15% 0%, var(--mesh-1), transparent 70%), radial-gradient(50% 60% at 90% 0%, var(--mesh-2), transparent 70%); }
 .main { position: relative; flex: 1; min-width: 0; }
 
-.topbar { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--surface) 78%, transparent); backdrop-filter: saturate(1.6) blur(16px); -webkit-backdrop-filter: saturate(1.6) blur(16px); border-bottom: 1px solid color-mix(in srgb, var(--border) 80%, transparent); padding-top: env(safe-area-inset-top); }
+.topbar { position: sticky; top: 0; z-index: 50; background: var(--surface); border-bottom: 1px solid var(--border); padding-top: env(safe-area-inset-top); }
 .topbar-inner { display: flex; align-items: center; gap: var(--sp-4); height: var(--topbar-h); }
-.brand { display: flex; align-items: center; gap: 0.6rem; color: var(--text); font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; letter-spacing: -0.03em; text-decoration: none !important; flex: none; }
-.brand-logo { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--grad); color: var(--primary-contrast); font-weight: 800; font-size: 1.15rem; box-shadow: 0 6px 16px -6px var(--glow), inset 0 1px 0 rgb(255 255 255 / 0.3); transition: transform var(--ease-out); }
-.brand:hover .brand-logo { transform: rotate(-8deg) scale(1.06); }
+.brand { display: flex; align-items: center; color: var(--text); text-decoration: none !important; flex: none; }
+.brand-wordmark { display: block; height: 22px; width: auto; }
+.brand-wordmark--dark { display: none; }
+[data-theme="sombre"] .brand-wordmark--light, [data-theme="contraste"] .brand-wordmark--light { display: none; }
+[data-theme="sombre"] .brand-wordmark--dark, [data-theme="contraste"] .brand-wordmark--dark { display: block; }
 .nav-desktop { display: flex; gap: 2px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .nav-desktop::-webkit-scrollbar { display: none; }
-.nav-link { position: relative; padding: 0.5rem 0.85rem; border-radius: var(--radius-full); color: var(--muted); font-weight: 650; font-size: var(--fs-sm); white-space: nowrap; text-decoration: none !important; transition: color var(--ease), background var(--ease); }
+.nav-link { position: relative; padding: 0.5rem 0.85rem; border-radius: var(--radius); color: var(--muted); font-weight: 650; font-size: var(--fs-sm); white-space: nowrap; text-decoration: none !important; transition: color var(--ease), background var(--ease); }
 .nav-link:hover { background: var(--surface-2); color: var(--text); }
 .nav-link.is-active { color: var(--primary); background: var(--primary-soft); }
 .topbar-actions { display: flex; align-items: center; gap: var(--sp-2); margin-left: auto; flex: none; }
@@ -53,10 +52,10 @@
   .nav-mobile {
     display: grid; grid-template-columns: repeat(6, 1fr); position: fixed; z-index: 50; left: 0; right: 0; bottom: 0;
     height: calc(var(--bottomnav-h) + env(safe-area-inset-bottom)); padding: 4px 6px env(safe-area-inset-bottom);
-    background: color-mix(in srgb, var(--surface) 86%, transparent); backdrop-filter: saturate(1.6) blur(16px); -webkit-backdrop-filter: saturate(1.6) blur(16px);
-    border-top: 1px solid var(--border); border-radius: 22px 22px 0 0; box-shadow: 0 -10px 30px -14px rgb(var(--shadow-rgb) / 0.25);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
   }
-  .nav-mobile .nav-link { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 16px; font-size: 0.68rem; padding: 0.3rem 0.1rem; min-width: 0; letter-spacing: 0.005em; }
+  .nav-mobile .nav-link { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: var(--radius-lg); font-size: 0.68rem; padding: 0.3rem 0.1rem; min-width: 0; letter-spacing: 0.005em; }
   .nav-mobile .nav-link svg { width: 24px; height: 24px; padding: 2px 10px; box-sizing: content-box; border-radius: var(--radius-full); transition: background var(--ease), transform var(--ease-out); }
   .nav-mobile .nav-link:hover { background: none; }
   .nav-mobile .nav-link.is-active { background: none; }
@@ -67,7 +66,7 @@
 @media (max-width: 380px) { .brand-name { display: none; } .nav-mobile .nav-link { font-size: 0.62rem; } }
 
 /* Pastille de messages non lus */
-.nav-badge { display: inline-grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: var(--radius-full); background: var(--danger); color: #fff; font-size: 0.68rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px var(--surface); animation: badge-pop 380ms cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+.nav-badge { display: inline-grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: var(--radius-full); background: var(--danger); color: #fff; font-size: 0.68rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px var(--surface); animation: badge-pop 380ms cubic-bezier(0.16, 1, 0.3, 1); }
 .nav-desktop .nav-badge { margin-left: 6px; box-shadow: none; vertical-align: 1px; }
 .nav-ico { position: relative; display: inline-flex; }
 .nav-ico .nav-badge { position: absolute; top: -3px; right: 2px; }

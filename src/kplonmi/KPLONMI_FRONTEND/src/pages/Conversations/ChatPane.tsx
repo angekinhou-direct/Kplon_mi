@@ -62,7 +62,7 @@ export default function ChatPane(p: Props) {
       ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
       document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
     }
-    success("Message copié 📋");
+    success("Message copié");
     setOpenId(null);
   };
   const cite = (m: Message) => {
@@ -120,8 +120,8 @@ export default function ChatPane(p: Props) {
           <span className="time">{fmtTime(m.created_at)}</span>
           {openId === m.id && (
             <span className="bubble-actions" onClick={(e) => e.stopPropagation()}>
-              <button className="chip" onClick={() => copy(m.content)}>📋 Copier</button>
-              <button className="chip" onClick={() => cite(m)}>↩︎ Citer</button>
+              <button className="chip" onClick={() => copy(m.content)}>Copier</button>
+              <button className="chip" onClick={() => cite(m)}>Citer</button>
             </span>
           )}
         </div>
@@ -141,7 +141,7 @@ export default function ChatPane(p: Props) {
       }}>
         {p.loading && <Loading variant="chat" />}
         {p.error && <Alert>{p.error}</Alert>}
-        {!p.loading && p.messages.length === 0 && p.pending.length === 0 && <div className="muted center m-auto">Aucun message. Lance la discussion 👋</div>}
+        {!p.loading && p.messages.length === 0 && p.pending.length === 0 && <div className="muted center m-auto">Aucun message. Lance la discussion</div>}
         {rows}
         {p.pending.map((m) => (
           <div key={m.client_id} className={`msg mine pending ${m.status === "failed" ? "failed" : ""}`}>
@@ -149,22 +149,22 @@ export default function ChatPane(p: Props) {
             <div className="pending-note self-center">
               {m.status === "queued" && <span>⏳ En attente de connexion</span>}
               {m.status === "sent" && <span>Envoi…</span>}
-              {m.status === "failed" && <><span className="text-danger">Échec</span><button className="btn btn-sm" onClick={() => p.onRetry(m.client_id)}>Réessayer</button><button className="btn btn-sm btn-ghost" onClick={() => p.onDiscard(m.client_id)}>✕</button></>}
+              {m.status === "failed" && <><span className="text-danger">Échec</span><button className="btn btn-sm" onClick={() => p.onRetry(m.client_id)}>Réessayer</button><button className="btn btn-sm btn-ghost" onClick={() => p.onDiscard(m.client_id)}>Abandonner</button></>}
             </div>
           </div>
         ))}
       </div>
       {!atBottom && (
         <button className={`jump-btn ${fresh ? "is-new" : ""}`} onClick={jump} aria-label={fresh ? `${fresh} nouveau${fresh > 1 ? "x" : ""} message${fresh > 1 ? "s" : ""}, aller en bas` : "Aller au dernier message"}>
-          ↓{fresh > 0 && <span> {fresh} nouveau{fresh > 1 ? "x" : ""} message{fresh > 1 ? "s" : ""}</span>}
+          Aller en bas{fresh > 0 && <span> · {fresh} nouveau{fresh > 1 ? "x" : ""} message{fresh > 1 ? "s" : ""}</span>}
         </button>
       )}
       </div>
       <div className="composer">
-        <label className="btn btn-icon" htmlFor="chat-file" title="Joindre un fichier" aria-label="Joindre un fichier">{p.uploading ? "…" : "📎"}</label>
+        <label className="btn" htmlFor="chat-file" title="Joindre un fichier" aria-label="Joindre un fichier">{p.uploading ? "…" : "Joindre"}</label>
         <input id="chat-file" className="sr-only" type="file" multiple disabled={p.uploading} onChange={(e) => { p.onFiles(Array.from(e.target.files ?? [])); e.target.value = ""; }} />
         <textarea ref={p.composerRef} className="textarea" rows={1} placeholder="Écrire un message…  (Entrée pour envoyer)" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={onKey} aria-label="Message" />
-        <button className="btn btn-primary btn-icon" onClick={submit} disabled={!text.trim()} aria-label="Envoyer">➤</button>
+        <button className="btn btn-primary" onClick={submit} disabled={!text.trim()}>Envoyer</button>
       </div>
     </div>
   );

@@ -32,7 +32,7 @@ export default function Sidebar(p: Props) {
 
   const groupRow = (g: Group) => (
     <button key={g.id} className={`side-item ${isSel("group", g.id) ? "is-active" : ""}`} onClick={() => p.onSelect({ kind: "group", id: g.id })}>
-      <span className="group-icon" aria-hidden>{g.is_community ? "🌐" : "👥"}</span>
+      <span className="group-icon" aria-hidden>{g.name.slice(0, 1).toUpperCase()}</span>
       <span className="grow"><span className="truncate strong block">{g.name}</span><span className="muted xs">{g.is_community ? "Communauté" : `${g.n_member} bachelier${g.n_member > 1 ? "s" : ""}`}</span></span>
       <Badge n={p.unread[keyOf({ kind: "group", id: g.id })]} />
     </button>
@@ -42,7 +42,7 @@ export default function Sidebar(p: Props) {
     <aside className="chat-side" aria-label="Conversations">
       <div className="chat-side-head">
         <input data-search className="input" type="search" placeholder="Chercher un groupe ou une personne…  ( / )" value={p.filter} onChange={(e) => p.onFilter(e.target.value)} />
-        {!p.isAdmin && <button className="btn btn-sm btn-soft" onClick={p.onWriteAdmin}>🛡️ Écrire à l'administrateur</button>}
+        {!p.isAdmin && <button className="btn btn-sm btn-soft" onClick={p.onWriteAdmin}>Écrire à l'administrateur</button>}
       </div>
       <div className="chat-side-body">
         {f.length >= 2 && (

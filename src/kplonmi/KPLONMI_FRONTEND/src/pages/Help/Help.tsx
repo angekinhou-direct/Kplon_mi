@@ -12,13 +12,13 @@ export default function Help() {
       </div>
       <div className="help-nav">
         {HELP.map((s) => (
-          <a key={s.id} href={`#${s.id}`} className="btn btn-sm btn-soft">{s.icon} {s.title}</a>
+          <a key={s.id} href={`#${s.id}`} className="btn btn-sm btn-soft">{s.title}</a>
         ))}
         <a href="#raccourcis" className="btn btn-sm btn-soft">⌨️ Raccourcis</a>
       </div>
       {HELP.map((s) => (
         <section key={s.id} id={s.id} className="card help-section">
-          <h2>{s.icon} {s.title}</h2>
+          <h2>{s.title}</h2>
           <ul>
             {s.body.map((b) => (
               <li key={b}>{b}</li>

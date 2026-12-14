@@ -26,7 +26,7 @@ export default function AdminSetup() {
   if (state !== "ready")
     return (
       <div className="container page">
-        <EmptyState icon="🔒" title={state === "exists" ? "Un administrateur existe déjà" : "Page indisponible"}>
+        <EmptyState title={state === "exists" ? "Un administrateur existe déjà" : "Page indisponible"}>
           {state === "exists" ? "Un seul compte administrateur est autorisé." : "La création du compte administrateur est désactivée."}
         </EmptyState>
       </div>

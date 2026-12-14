@@ -20,7 +20,7 @@ from fastapi import APIRouter, Request, status, HTTPException, File, UploadFile
 from fastapi.responses import FileResponse
 from kplonmi.utils.limiter import limiter
 from kplonmi.configs.config import (
-    LIMITE, NBF, TOKEN_LIFETIME, PROFILE_DIR, DEFAULT_PROFILE, SIGNUP_LIMIT,
+    LIMITE, NBF, TOKEN_LIFETIME, PROFILE_DIR, DEFAULT_PROFILE, SIGNUP_LIMIT, PUBLIC_UPLOAD_LIMIT,
     TOKEN_REFRESH_GRACE, TOKEN_MAX_SESSION, PASSWORD_MIN_LEN, PROFILE_MAX_BYTES, MAX_GROUP,
     MAX_GROUPS_PER_MENTOR, MIN_RESPONSES_FOR_RESULTS, GROUP_NAME_MAX,
 )
@@ -33,8 +33,9 @@ from kplonmi.managers.models import CommunityType
 from kplonmi.utils.jwt_utils import create_token, verify_token_for_refresh
 from kplonmi.api._state import ADMIN_JWT_KEYS, acheck_admin_password
 from kplonmi.api.state import get_db_manager
-from kplonmi.utils.upload_file import save_file
-from kplonmi.utils.crypto_utils import acheckpw, ahashpw
+from kplonmi.utils.upload_file import save_file, UploadRejected
+from kplonmi.utils.media_utils import sniff_image as _sniff_image
+from kplonmi.utils.crypto_utils import acheckpw, ahashpw, hashpw
 from kplonmi.managers.models import AcountType
 from kplonmi.managers.db_manager import DuplicateObject, AdminAlreadyExists
 from kplonmi.managers.db_errors import DBError
@@ -131,6 +132,15 @@ async def build_signup_options(db_m) -> dict:
     return {"mentors": mentors, "groups_without_mentor": orphans}
 
 
+# Hash factice : quand le compte n'existe pas on fait quand même un bcrypt, pour que le temps de
+# réponse ne révèle pas si un compte existe (énumération par chronométrage).
+_DUMMY_HASH = hashpw("kplonmi-dummy-password")
+
+
+async def _burn() -> None:
+    await acheckpw("kplonmi-dummy-password-x", _DUMMY_HASH)
+
+
 async def _find_user(db_m, data):
     """Récupère l'unique utilisateur correspondant à (username, tel_or_email)."""
     users = await db_m.list_user(
@@ -222,6 +232,7 @@ async def login(request: Request, data: LoginData):
         db_m = await get_db_manager()
         users = await _find_user(db_m, data)
         if not len(users):
+            await _burn()
             return _invalid()
 
         if len(users) > 1:
@@ -472,6 +483,7 @@ async def _reset_password(request: Request, data: ResetPasswordData):
         db_m = await get_db_manager()
         users = await _find_user(db_m, data)
         if not len(users):
+            await _burn()
             return _invalid()
         if len(users) > 1:
             raise HTTPException(
@@ -519,6 +531,7 @@ async def _reset_secret1(request: Request, data: ResetSecret1Data):
         db_m = await get_db_manager()
         users = await _find_user(db_m, data)
         if not len(users):
+            await _burn()
             return _invalid()
         if len(users) > 1:
             raise HTTPException(
@@ -562,6 +575,7 @@ async def _reset_secret2(request: Request, data: ResetSecret2Data):
         db_m = await get_db_manager()
         users = await _find_user(db_m, data)
         if not len(users):
+            await _burn()
             return _invalid()
         if len(users) > 1:
             raise HTTPException(
@@ -605,6 +619,7 @@ async def _get_secret_question1(request: Request, data: GetSecretQuestion1):
         db_m = await get_db_manager()
         users = await _find_user(db_m, data)
         if not len(users):
+            await _burn()
             return {**_invalid(), "data": None}
         if len(users) > 1:
             raise HTTPException(
@@ -640,6 +655,7 @@ async def _get_secret_question2(request: Request, data: GetSecretQuestion2):
         db_m = await get_db_manager()
         users = await _find_user(db_m, data)
         if not len(users):
+            await _burn()
             return {**_invalid(), "data": None}
         if len(users) > 1:
             raise HTTPException(
@@ -689,6 +705,7 @@ async def refresh_token(request: Request, data: RefreshTokenData):
         db_m = await get_db_manager()
         users = await db_m.list_user(username=username)     # le compte existe-t-il encore ? (supprimé = plus de refresh)
         if not len(users):
+            await _burn()
             raise HTTPException(
                 status_code=status.HTTP_406_NOT_ACCEPTABLE,
                 detail={"message": "Token non valide."},
@@ -711,7 +728,7 @@ async def refresh_token(request: Request, data: RefreshTokenData):
 # =============================================================================
 
 @router.post("/uploads/profile_img")
-@limiter.limit(f"{LIMITE}/minute")
+@limiter.limit(PUBLIC_UPLOAD_LIMIT)
 async def upload_profile_img(request: Request, file: UploadFile = File(...)):
     try:
         if not (file.content_type or "").startswith("image/"):
@@ -724,7 +741,19 @@ async def upload_profile_img(request: Request, file: UploadFile = File(...)):
                 status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
                 detail={"message": f"Image trop lourde (max {PROFILE_MAX_BYTES // (1024 * 1024)} Mo)."},
             )
-        _, name = await save_file(file, PROFILE_DIR)
+        try:
+            path, name = await save_file(file, PROFILE_DIR, max_bytes=PROFILE_MAX_BYTES)   # taille comptée pendant la copie
+        except UploadRejected as e:
+            raise HTTPException(status_code=e.status_code, detail={"message": str(e)})
+        if _sniff_image(path) == "application/octet-stream":   # le type annoncé par le client ne suffit pas
+            try:
+                os.unlink(path)
+            except OSError:
+                pass
+            raise HTTPException(
+                status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                detail={"message": "Le fichier n'est pas une image valide (JPEG, PNG, GIF ou WebP)."},
+            )
         return {"success": True, "name": name}
     except HTTPException:
         raise
@@ -772,24 +801,6 @@ async def signup_options(request: Request):
         return {"success": False, "data": None, "message": e.user_message, "code": e.code}
     except Exception as e:
         raise server_error(e)
-
-
-def _sniff_image(path: str) -> str:
-    """Type MIME d'après les premiers octets (les fichiers n'ont pas d'extension)."""
-    try:
-        with open(path, "rb") as f:
-            head = f.read(12)
-    except OSError:
-        return "application/octet-stream"
-    if head.startswith(b"\xff\xd8\xff"):
-        return "image/jpeg"
-    if head.startswith(b"\x89PNG"):
-        return "image/png"
-    if head[:4] == b"GIF8":
-        return "image/gif"
-    if head[:4] == b"RIFF" and head[8:12] == b"WEBP":
-        return "image/webp"
-    return "application/octet-stream"
 
 
 @router.get("/avatar/{name}")

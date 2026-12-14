@@ -33,7 +33,9 @@ from kplonmi.api.models.chat_model import (
     WSConvSend, WSGroupSend, WSAckEvent, WSErrorEvent, WSPong
 )
 from kplonmi.managers.db_errors import DBError
-from kplonmi.configs.config import ALLOWED_ORIGINS
+import time
+from collections import deque
+from kplonmi.configs.config import ALLOWED_ORIGINS, WS_RATE_MAX, WS_RATE_WINDOW
 from kplonmi.api.ws_manager import deliver_conv_message, deliver_group_message, CHANNELS
 
 router = APIRouter()
@@ -94,6 +96,7 @@ async def _serve(ws: WebSocket, ticket: str, channel: str, model, handler) -> No
         await ws.accept()
         wsm.connect(channel, user_id, ws)
         registered = True
+        recent: deque = deque()        # horodatages des derniers messages de CETTE connexion
 
         while True:
             try:
@@ -117,6 +120,14 @@ async def _serve(ws: WebSocket, ticket: str, channel: str, model, handler) -> No
                 raise WebSocketException(
                     code=status.WS_1008_POLICY_VIOLATION, reason="INVALID_DATA_STRUCTURE"
                 )
+
+            now = time.monotonic()
+            while recent and now - recent[0] > WS_RATE_WINDOW:
+                recent.popleft()
+            if len(recent) >= WS_RATE_MAX:
+                await _send_error(ws, "RATE_LIMITED", "Trop de messages envoyés d'un coup : patientez quelques secondes.")
+                continue
+            recent.append(now)
 
             if data.sender_id != user_id:
                 await _send_error(ws, "SENDER_MISMATCH", "sender_id ne correspond pas à la connexion.")

@@ -7,6 +7,8 @@ Created on Tue Oct 27 09:11:10 2026
 """
 
 import os
+from dotenv import load_dotenv
+load_dotenv()   # lit .env (sans écraser l'environnement) : origines autorisées, docs...
 
 BASEDIR = os.path.dirname(os.path.abspath(__file__))
 DB_DIR = os.path.abspath(
@@ -34,7 +36,10 @@ PUBLIC_DIR = os.path.join(UPLOAD_DIR, "public_hub")
 os.makedirs(PUBLIC_DIR, exist_ok=True)
 
 DEFAULT_PROFILE = "default.jpeg"
-ALLOWED_ORIGINS = ["*"]   # Pour le moment
+# Origines autorisées (CORS + WebSocket). Dev : "*". Production : KPLONMI_ALLOWED_ORIGINS=https://mon-site.com,https://autre.com
+ALLOWED_ORIGINS = [o.strip() for o in os.getenv("KPLONMI_ALLOWED_ORIGINS", "*").split(",") if o.strip()] or ["*"]
+# /api/docs, /api/redoc, /api/openapi : KPLONMI_ENABLE_DOCS=0 pour les cacher en production
+ENABLE_DOCS = os.getenv("KPLONMI_ENABLE_DOCS", "1") != "0"
 
 LIMITE = 50
 TOKEN_LIFETIME = 3600               # secondes (1 h)
@@ -72,3 +77,16 @@ INACTIVITY_DAYS = 7              # sans message depuis ce nombre de jours : memb
 MIN_GROUP_SIZE = 5               # cahier : groupes de 5 à 7 bacheliers
 PASSWORD_MIN_LEN = 8
 PROFILE_MAX_BYTES = 5 * 1024 * 1024   # photo de profil : 5 Mo max
+
+# --- Fichiers envoyés ---
+UPLOAD_MAX_BYTES = 20 * 1024 * 1024      # fichier de discussion / de hub : 20 Mo max
+UPLOAD_MAX_FILES = 5                     # fichiers par requête
+PUBLIC_UPLOAD_LIMIT = "10/minute"        # route publique (photo d'inscription) : plus stricte que LIMITE
+# Extensions refusées à l'envoi : un navigateur pourrait les EXÉCUTER (script dans un SVG / HTML...)
+BLOCKED_UPLOAD_EXTENSIONS = {
+    ".svg", ".svgz", ".html", ".htm", ".xhtml", ".shtml", ".xml", ".xsl", ".js", ".mjs", ".hta", ".swf",
+}
+
+# --- Messages WebSocket : débit maximum par connexion ---
+WS_RATE_MAX = 10                         # messages ...
+WS_RATE_WINDOW = 10                      # ... par fenêtre de N secondes

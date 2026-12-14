@@ -16,7 +16,7 @@ from fastapi.responses import JSONResponse, FileResponse
 
 from kplonmi.api.state import get_db_manager
 from kplonmi.utils.limiter import limiter, get_remote_address
-from kplonmi.configs.config import ALLOWED_ORIGINS, LIMITE
+from kplonmi.configs.config import ALLOWED_ORIGINS, LIMITE, ENABLE_DOCS
 from kplonmi.configs.frontend_config import (
     REACT_EXISTS, BUILD_DIR, BUILD_URL, STATIC_URL,
     STATIC_DIR, INDEX_FILE
@@ -47,9 +47,9 @@ app = FastAPI(
     title="Kplonmi",
     version="2.0.0",
     description="",
-    docs_url='/api/docs',
-    redoc_url="/api/redoc",
-    openapi_url="/api/openapi.json",
+    docs_url='/api/docs' if ENABLE_DOCS else None,
+    redoc_url="/api/redoc" if ENABLE_DOCS else None,
+    openapi_url="/api/openapi.json" if ENABLE_DOCS else None,
     lifespan=lifespan,
 )
 
@@ -62,6 +62,17 @@ app.add_middleware(
 
 
 app.state.limiter = limiter
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    """En-têtes de sécurité sur toutes les réponses HTTP (ceux déjà posés par une route sont conservés)."""
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "same-origin")
+    return response
+
 
 if REACT_EXISTS:
     app.mount(BUILD_URL, StaticFiles(directory=BUILD_DIR), name="build")
@@ -116,9 +127,10 @@ async def rate_limit_status(request: Request):
     }
 
 
-@app.get(path="/api/openapi")
-async def _open_api():
-    return app.openapi()
+if ENABLE_DOCS:
+    @app.get(path="/api/openapi")
+    async def _open_api():
+        return app.openapi()
 
 
 @app.get("/")

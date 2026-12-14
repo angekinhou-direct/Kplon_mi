@@ -47,7 +47,8 @@ def check_admin_password(candidate: str | None) -> bool:
 
 async def acheck_admin_password(candidate: str | None) -> bool:
     """Version asynchrone : bcrypt tourne dans un thread (ne bloque pas l'API)."""
-    return await asyncio.to_thread(check_admin_password, candidate)
+    from kplonmi.utils.crypto_utils import _BCRYPT_POOL
+    return await asyncio.get_running_loop().run_in_executor(_BCRYPT_POOL, check_admin_password, candidate)
 
 
 # --- Clé de signature des tokens JWT -----------------------------------------------------

@@ -587,7 +587,7 @@ class TestToken:
 class TestUploads:
 
     def test_upload_profile_img(self, client):
-        files = {"file": ("photo.png", b"contenu binaire", "image/png")}
+        files = {"file": ("photo.png", b"\x89PNG\r\n\x1a\n" + b"contenu binaire", "image/png")}
         r = client.post("/auth/uploads/profile_img", files=files)
         body = r.json()
         assert body["success"] is True
@@ -759,7 +759,7 @@ class TestDownload:
         assert r.status_code == 404
 
     async def test_download_uploaded_profile(self, client, sender_id):   # route protégée : il faut un utilisateur
-        files = {"file": ("to_dl.png", b"blob", "image/png")}
+        files = {"file": ("to_dl.png", b"\x89PNG\r\n\x1a\n" + b"blob", "image/png")}
         up = client.post("/auth/uploads/profile_img", files=files).json()
         assert up["success"]
         r = client.post("/download", json={
@@ -768,7 +768,7 @@ class TestDownload:
         assert r.status_code == 200
 
     async def test_download_uploaded_profile_as_attachment(self, client, sender_id):   # route protégée : il faut un utilisateur
-        files = {"file": ("to_dl2.png", b"blob2", "image/png")}
+        files = {"file": ("to_dl2.png", b"\x89PNG\r\n\x1a\n" + b"blob2", "image/png")}
         up = client.post("/auth/uploads/profile_img", files=files).json()
         r = client.post("/download", json={
             "name": up["name"], "for_": "profile_img", "download": True,

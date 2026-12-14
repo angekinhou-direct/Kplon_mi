@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""
-Created on Wed Oct 28 07:22:44 2026
+"""Erreur 500 : le détail reste dans les logs du serveur, le client ne reçoit qu'un identifiant."""
 
-@author: hounsousamuel
-"""
-
+import logging
+from uuid import uuid4
 from fastapi import HTTPException, status
 
+logger = logging.getLogger("kplonmi_logger")
+
+
 def _server_error(e: Exception) -> HTTPException:
+    error_id = uuid4().hex[:8]
+    logger.error("Erreur interne [%s] %s: %s", error_id, type(e).__name__, e, exc_info=e)
     return HTTPException(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        detail={"error": str(e), "type": type(e).__name__},
+        detail={"message": f"Erreur interne du serveur (réf. {error_id}).", "error_id": error_id},
     )

@@ -16,7 +16,7 @@ export function saveBlob(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-export const isImageName = (name: string) => /\.(png|jpe?g|gif|webp|svg|bmp)$/i.test(name);
+export const isImageName = (name: string) => /\.(png|jpe?g|gif|webp)$/i.test(name);
 
 export function fileIcon(name: string): string {
   const n = name.toLowerCase();

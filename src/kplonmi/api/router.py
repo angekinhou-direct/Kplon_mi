@@ -54,6 +54,8 @@ from kplonmi.api.ws_manager import (
     deliver_conv_message, deliver_group_message, notify_mentor_joined,
 )
 from kplonmi.utils.upload_file import save_file
+from kplonmi.utils.media_utils import sniff_image
+from kplonmi.configs.config import UPLOAD_MAX_BYTES, UPLOAD_MAX_FILES
 from kplonmi.managers.db_errors import (
     DBError, NotEnoughResponsesError, AdminOnlyError, AccessDeniedError, NotOwnerError,
     QuestionNotFoundError, StateConflictError, InvalidHubDocError,
@@ -170,6 +172,12 @@ async def upload_conv_group_docs(
                 detail={"message": "Id invalide"},
             )
 
+        if len(file) > UPLOAD_MAX_FILES:
+            raise HTTPException(
+                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                detail={"message": f"Trop de fichiers (max {UPLOAD_MAX_FILES} par envoi)."},
+            )
+
         names: dict = {}
         success = True
         saved = []
@@ -179,7 +187,7 @@ async def upload_conv_group_docs(
                 for f in file:
                     fid = str(uuid4())
                     try:
-                        filename, name = await save_file(f, CONV_GROUP_DIR)
+                        filename, name = await save_file(f, CONV_GROUP_DIR, max_bytes=UPLOAD_MAX_BYTES)
                         kwargs = {
                             "is_file": True, "path": name, "content": "",
                             "sender_id": me.id,
@@ -275,6 +283,12 @@ async def upload_public_groups_docs(
                 )
         await _require_hub_publish(db_m, me, data.public, data.group_id)
 
+        if len(file) > UPLOAD_MAX_FILES:
+            raise HTTPException(
+                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                detail={"message": f"Trop de fichiers (max {UPLOAD_MAX_FILES} par envoi)."},
+            )
+
         names: dict = {}
         success = True
         saved = []
@@ -284,7 +298,7 @@ async def upload_public_groups_docs(
                     fid = str(uuid4())
                     try:
                         filename, name = await save_file(
-                            f, PUBLIC_DIR if data.public else GROUP_HUB_DIR
+                            f, PUBLIC_DIR if data.public else GROUP_HUB_DIR, max_bytes=UPLOAD_MAX_BYTES,
                         )
                         kwargs = {
                             "path": name,
@@ -345,9 +359,8 @@ async def download_file(
     try:
         db_m = await get_db_manager()
         file_dir = D_FOR_MAPPING[data.for_]
-        fd_files = os.listdir(file_dir)
         data.name = os.path.basename(data.name)
-        if data.name not in fd_files:
+        if not data.name or not os.path.isfile(os.path.join(file_dir, data.name)):
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail={"message": "Fichier non disponible !"}
@@ -355,13 +368,19 @@ async def download_file(
         # AJOUT : contrôle d'accès (avant, tout connecté pouvait télécharger n'importe quel fichier connu)
         await _require_file_access(db_m, me, str(data.for_.value), data.name)
         path = os.path.abspath(os.path.join(file_dir, data.name))
+        # Jamais de contenu actif servi depuis notre origine : le type vient des OCTETS du fichier
+        # (image sûre reconnue) et non de son nom ; tout le reste est « octet-stream », en bac à sable.
+        safe_headers = {
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": "sandbox; default-src 'none'",
+        }
         if not data.download:
-            return FileResponse(path)
+            return FileResponse(path, media_type=sniff_image(path), headers=safe_headers)
         else:
             return StreamingResponse(
                 iterfile(path),
                 media_type="application/octet-stream",
-                headers={"Content-Disposition": f'attachment; filename="{data.name.split("__", 1)[-1] if "__" in data.name else data.name}"'}
+                headers={**safe_headers, "Content-Disposition": f'attachment; filename="{data.name.split("__", 1)[-1] if "__" in data.name else data.name}"'}
             )
     except HTTPException:
         raise

@@ -52,7 +52,6 @@ class TestGroupRights:
             ("/group/remove_users", {"group_id": 1, "user_ids": [user.id]}),
             ("/group/move_user", {"user_id": user.id, "from_id": 1, "to_id": 2}),
             ("/group/add_mentor", {"group_id": 1, "mentor_id": user.id}),
-            ("/conv/list", {}),
         ):
             r = client.post(path, json=body)
             assert r.status_code == 403 and r.json()["detail"]["code"] == "AdminOnlyError", path

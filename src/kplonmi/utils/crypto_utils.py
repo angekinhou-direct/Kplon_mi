@@ -15,6 +15,7 @@ Hachage des mots de passe et phrases secrètes : bcrypt(sha256_hex(secret)).
 
 import asyncio
 import hashlib
+from concurrent.futures import ThreadPoolExecutor
 
 import bcrypt
 
@@ -38,14 +39,19 @@ def checkpw(password: str | bytes, hashed: str | bytes) -> bool:
         return False
 
 
+# Pool DÉDIÉ à bcrypt : une rafale de connexions ne peut pas saturer le pool par défaut
+# (partagé avec aiofiles, sqlite...) et bloquer le reste de l'API.
+_BCRYPT_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="bcrypt")
+
+
 async def ahashpw(password: str | bytes) -> bytes:
     """hashpw dans un thread (ne bloque pas la boucle asyncio)."""
-    return await asyncio.to_thread(hashpw, password)
+    return await asyncio.get_running_loop().run_in_executor(_BCRYPT_POOL, hashpw, password)
 
 
 async def acheckpw(password: str | bytes, hashed: str | bytes) -> bool:
     """checkpw dans un thread (ne bloque pas la boucle asyncio)."""
-    return await asyncio.to_thread(checkpw, password, hashed)
+    return await asyncio.get_running_loop().run_in_executor(_BCRYPT_POOL, checkpw, password, hashed)
 
 
 def checksalt(salt):

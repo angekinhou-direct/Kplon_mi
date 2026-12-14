@@ -58,7 +58,7 @@ function MenteeView({ d }: { d: DashMentee }) {
   );
 }
 
-export function AdminView({ d }: { d: DashAdmin }) {
+export function AdminView({ d, onManageGroup }: { d: DashAdmin; onManageGroup?: (groupId: number) => void }) {
   const s = d.stats;
   const roles: [string, string][] = [["mentoré", "Bacheliers"], ["mentor", "Mentors"], ["admin", "Admin"]];
   return (
@@ -78,8 +78,15 @@ export function AdminView({ d }: { d: DashAdmin }) {
       </div>
       <div className="card stack-sm">
         <h2>Alertes</h2>
-        {d.alerts.length === 0 ? <p className="muted mb-0">Rien à signaler 🎉</p> : d.alerts.map((a, i) => (
-          <div key={i} className="dash-alert"><span>{a.kind === "no_mentor" ? "🧭 Pas de mentor" : `👥 Petit groupe (${a.n_member})`} : <strong>{a.group_name}</strong></span><Link to="/admin" className="btn btn-sm">Gérer</Link></div>
+        {d.alerts.length === 0 ? <p className="muted mb-0">Rien à signaler</p> : d.alerts.map((a, i) => (
+          <div key={`${a.group_id}-${a.kind}-${i}`} className="dash-alert">
+            <span>{a.kind === "no_mentor" ? "🧭 Pas de mentor" : `👥 Petit groupe (${a.n_member})`} : <strong>{a.group_name}</strong></span>
+            {onManageGroup ? (
+              <button type="button" className="btn btn-sm" onClick={() => onManageGroup(a.group_id)}>Gérer</button>
+            ) : (
+              <Link to={`/admin?tab=groups&manage=${a.group_id}`} className="btn btn-sm">Gérer</Link>
+            )}
+          </div>
         ))}
       </div>
       <div className="grid grid-2">
@@ -99,7 +106,7 @@ export default function Dashboard() {
   useEffect(() => { loadDashboard().then((r) => setD(r.data)).catch((e) => setErr(errMsg(e))); }, []);
   return (
     <div className="container page stack">
-      <div className="page-head"><h1>Tableau de bord</h1>{d?.role === "admin" && <Link to="/admin" className="btn btn-primary">🛡️ Espace admin</Link>}</div>
+      <div className="page-head"><h1>Tableau de bord</h1>{d?.role === "admin" && <Link to="/admin" className="btn btn-primary">Espace admin</Link>}</div>
       {err && <Alert>{err}</Alert>}
       {!d && !err && <Loading variant="stats" />}
       {d?.role === "mentor" && <MentorView d={d} />}

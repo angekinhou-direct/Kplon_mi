@@ -88,7 +88,7 @@
 .chip:hover { background: var(--primary-soft); color: var(--primary); } .chip:active { transform: scale(0.95); }
 .msg.mine .chip { background: rgb(255 255 255 / 0.2); color: inherit; } .msg.mine .chip:hover { background: rgb(255 255 255 / 0.32); color: inherit; }
 [data-theme="contraste"] .msg.mine .chip { background: rgb(0 0 0 / 0.2); }
-.quote { display: block; margin-bottom: 6px; padding: 3px 9px; border-left: 3px solid var(--primary); border-radius: 4px 8px 8px 4px; background: color-mix(in srgb, var(--primary) 9%, transparent); font-size: var(--fs-sm); opacity: 0.9; }
+.quote { display: block; margin-bottom: 6px; padding: 3px 9px; border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border)); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--primary) 9%, transparent); font-size: var(--fs-sm); opacity: 0.9; }
 .msg.mine .quote { border-left-color: currentColor; background: rgb(255 255 255 / 0.16); }
 [data-theme="contraste"] .msg.mine .quote { background: rgb(0 0 0 / 0.14); }
 .composer textarea { overflow-y: auto; }

@@ -11,6 +11,7 @@ CORRIGÉ (voir BACKEND_BUGS.md, bugs 1 et 2) :
     on compare maintenant le SHA-256 (hexadécimal) du mot de passe saisi.
 """
 
+import asyncio
 import hashlib
 from kplonmi.utils.crypto_utils import hashpw, checkpw
 from kplonmi.utils.env_utils import getenv_required
@@ -30,8 +31,8 @@ _raw_admin_secret = getenv_required(
 if len(_raw_admin_secret) < 20:
     raise RuntimeError("La clé secrète admin est trop courte")
 
-# bcrypt(sha256_hex) : 64 caractères, donc sous la limite de 72 octets de bcrypt
-ADMIN_SECRET_KEY = hashpw(_sha_hex(_raw_admin_secret))
+# hashpw = bcrypt(sha256_hex(secret)) : le SHA-256 est déjà fait dans crypto_utils
+ADMIN_SECRET_KEY = hashpw(_raw_admin_secret)
 
 
 def check_admin_password(candidate: str | None) -> bool:
@@ -39,9 +40,14 @@ def check_admin_password(candidate: str | None) -> bool:
     if not candidate or not isinstance(candidate, str):
         return False
     try:
-        return checkpw(_sha_hex(candidate), ADMIN_SECRET_KEY)
+        return checkpw(candidate, ADMIN_SECRET_KEY)
     except Exception:
         return False
+
+
+async def acheck_admin_password(candidate: str | None) -> bool:
+    """Version asynchrone : bcrypt tourne dans un thread (ne bloque pas l'API)."""
+    return await asyncio.to_thread(check_admin_password, candidate)
 
 
 # --- Clé de signature des tokens JWT -----------------------------------------------------

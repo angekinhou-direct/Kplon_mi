@@ -22,7 +22,7 @@ from kplonmi.configs.config import (
 )
 from kplonmi.utils.server_error import _server_error as server_error
 from kplonmi.utils.http_errors import db_error_to_http
-from kplonmi.utils.crypto_utils import checkpw, hashpw
+from kplonmi.utils.crypto_utils import acheckpw, ahashpw
 from kplonmi.utils.jwt_utils import create_token
 from kplonmi.utils.datetime_utils import utcnow
 from kplonmi.utils.models_utils import (
@@ -144,13 +144,13 @@ async def change_password(
     me: KplonmiUser = Depends(get_current_user),
 ):
     try:
-        if not me.password_hash or not checkpw(data.old_password, me.password_hash):
+        if not me.password_hash or not await acheckpw(data.old_password, me.password_hash):
             return _fail("Ancien mot de passe incorrect.")
         problem = password_problem(data.new_password)
         if problem:
             return _fail(problem)
         db_m = await get_db_manager()
-        if not await db_m.update_user(me, password_hash=hashpw(data.new_password).decode()):
+        if not await db_m.update_user(me, password_hash=(await ahashpw(data.new_password)).decode()):
             return _fail("Mise à jour impossible.")
         return {"success": True, "data": None, "message": "Mot de passe modifié."}
     except DBError as e:

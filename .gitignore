@@ -52,6 +52,7 @@ package-lock.json.bak
 .env
 .env.*
 !.env.example
+!.env.admin.exemple
 *.key
 *.pem
 secrets.json

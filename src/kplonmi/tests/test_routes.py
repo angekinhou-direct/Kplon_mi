@@ -70,10 +70,10 @@ def app(manager, admin_plain):
     """App de test : les 3 routers (auth publique, REST principal, WebSocket)."""
     from kplonmi.utils.crypto_utils import hashpw
 
-    # Le mot de passe admin se vérifie dans api/_state.py : bcrypt(sha256_hex(mot de passe))
+    # Le mot de passe admin se vérifie dans api/_state.py : bcrypt(sha256_hex(mot de passe)) (le sha256 est fait par hashpw)
     from kplonmi.api import _state as state_secrets
     original_key = state_secrets.ADMIN_SECRET_KEY
-    state_secrets.ADMIN_SECRET_KEY = hashpw(state_secrets._sha_hex(admin_plain))
+    state_secrets.ADMIN_SECRET_KEY = hashpw(admin_plain)
 
     async def _fake_get_db_manager():
         return manager

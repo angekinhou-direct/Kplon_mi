@@ -31,10 +31,10 @@ from kplonmi.api.models.model import (
 )
 from kplonmi.managers.models import CommunityType
 from kplonmi.utils.jwt_utils import create_token, verify_token_for_refresh
-from kplonmi.api._state import ADMIN_JWT_KEYS, check_admin_password
+from kplonmi.api._state import ADMIN_JWT_KEYS, acheck_admin_password
 from kplonmi.api.state import get_db_manager
 from kplonmi.utils.upload_file import save_file
-from kplonmi.utils.crypto_utils import checkpw, hashpw
+from kplonmi.utils.crypto_utils import acheckpw, ahashpw
 from kplonmi.managers.models import AcountType
 from kplonmi.managers.db_manager import DuplicateObject, AdminAlreadyExists
 from kplonmi.managers.db_errors import DBError
@@ -231,13 +231,13 @@ async def login(request: Request, data: LoginData):
             )
         user = users[0]
 
-        if not user.password_hash or not checkpw(data.password, user.password_hash):
+        if not user.password_hash or not await acheckpw(data.password, user.password_hash):
             return _invalid()
 
         if user.is_admin():
             if not data.admin_password:
                 return _missing()
-            if not check_admin_password(data.admin_password):
+            if not await acheck_admin_password(data.admin_password):
                 return _invalid()
 
         return {
@@ -269,7 +269,7 @@ async def create_account(request: Request, data: CreateAccountData):
         if data.acount_type == AcountType.ADMIN:
             if not data.admin_password:
                 return _missing()
-            if not check_admin_password(data.admin_password):
+            if not await acheck_admin_password(data.admin_password):
                 return _invalid()
             if await db_m.admin_exists():
                 return _invalid()
@@ -376,10 +376,10 @@ async def create_account(request: Request, data: CreateAccountData):
             "password", "secret", "secret2", "admin_password", "group_id", "new_group_name",
         ]))
         d.update(dict(
-            password_hash=hashpw(data.password).decode(),
-            secret_hash=hashpw(data.secret).decode(),
+            password_hash=(await ahashpw(data.password)).decode(),
+            secret_hash=(await ahashpw(data.secret)).decode(),
             secret_question=data.secret_question,
-            secret_hash2=hashpw(data.secret2).decode(),
+            secret_hash2=(await ahashpw(data.secret2)).decode(),
             secret_question2=data.secret_question2,
         ))
         d["profile_path"] = data.profile_path
@@ -480,16 +480,16 @@ async def _reset_password(request: Request, data: ResetPasswordData):
             )
         user = users[0]
 
-        if not user.secret_hash or not checkpw(data.secret1, user.secret_hash):
+        if not user.secret_hash or not await acheckpw(data.secret1, user.secret_hash):
             return _invalid()
-        if not user.secret_hash2 or not checkpw(data.secret2, user.secret_hash2):
+        if not user.secret_hash2 or not await acheckpw(data.secret2, user.secret_hash2):
             return _invalid()
 
         problem = password_problem(data.new_password)
         if problem:
             return {"success": False, "token": None, "message": problem}
 
-        ok = await db_m.update_user(user, password_hash=hashpw(data.new_password).decode())
+        ok = await db_m.update_user(user, password_hash=(await ahashpw(data.new_password)).decode())
         if not ok:
             return {
                 "success": False,
@@ -527,12 +527,12 @@ async def _reset_secret1(request: Request, data: ResetSecret1Data):
             )
         user = users[0]
 
-        if not user.password_hash or not checkpw(data.password, user.password_hash):
+        if not user.password_hash or not await acheckpw(data.password, user.password_hash):
             return _invalid()
-        if not user.secret_hash2 or not checkpw(data.secret2, user.secret_hash2):
+        if not user.secret_hash2 or not await acheckpw(data.secret2, user.secret_hash2):
             return _invalid()
 
-        ok = await db_m.update_user(user, secret_hash=hashpw(data.new_secret1).decode())
+        ok = await db_m.update_user(user, secret_hash=(await ahashpw(data.new_secret1)).decode())
         if not ok:
             return {
                 "success": False,
@@ -570,12 +570,12 @@ async def _reset_secret2(request: Request, data: ResetSecret2Data):
             )
         user = users[0]
 
-        if not user.password_hash or not checkpw(data.password, user.password_hash):
+        if not user.password_hash or not await acheckpw(data.password, user.password_hash):
             return _invalid()
-        if not user.secret_hash or not checkpw(data.secret1, user.secret_hash):
+        if not user.secret_hash or not await acheckpw(data.secret1, user.secret_hash):
             return _invalid()
 
-        ok = await db_m.update_user(user, secret_hash2=hashpw(data.new_secret2).decode())
+        ok = await db_m.update_user(user, secret_hash2=(await ahashpw(data.new_secret2)).decode())
         if not ok:
             return {
                 "success": False,
@@ -613,9 +613,9 @@ async def _get_secret_question1(request: Request, data: GetSecretQuestion1):
             )
         user = users[0]
 
-        if not user.password_hash or not checkpw(data.password, user.password_hash):
+        if not user.password_hash or not await acheckpw(data.password, user.password_hash):
             return {**_invalid(), "data": None}
-        if not user.secret_hash or not checkpw(data.secret1, user.secret_hash):
+        if not user.secret_hash or not await acheckpw(data.secret1, user.secret_hash):
             return {**_invalid(), "data": None}
 
         return {
@@ -648,9 +648,9 @@ async def _get_secret_question2(request: Request, data: GetSecretQuestion2):
             )
         user = users[0]
 
-        if not user.password_hash or not checkpw(data.password, user.password_hash):
+        if not user.password_hash or not await acheckpw(data.password, user.password_hash):
             return {**_invalid(), "data": None}
-        if not user.secret_hash2 or not checkpw(data.secret2, user.secret_hash2):
+        if not user.secret_hash2 or not await acheckpw(data.secret2, user.secret_hash2):
             return {**_invalid(), "data": None}
 
         return {

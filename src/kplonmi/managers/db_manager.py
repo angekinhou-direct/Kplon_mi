@@ -62,6 +62,12 @@ _OPS = {
     "le": operator.le, "lt": operator.lt,
 }
 
+# Communautés qui doivent toujours exister (créées au démarrage de l'API si absentes).
+DEFAULT_COMMUNITIES = (
+    ("Salon des Mentors", CommunityType.MENTORS),
+    ("Espace Mentorés", CommunityType.MENTORES),
+)
+
 # Qui a accès à quelle communauté. L'admin a accès à toutes.
 _COMMUNITY_ROLES = {
     CommunityType.MENTORS:  {AcountType.MENTOR},
@@ -546,6 +552,27 @@ class DBManager:
     async def create_group(self, session=None, **kwargs) -> Group | None:
         await self._check_group_consistency(kwargs, session=session)
         return await self._create_object(Group, session=session, **kwargs)
+
+    async def ensure_default_communities(self) -> list[Group]:
+        """Crée, si elles n'existent pas, les communautés qui doivent TOUJOURS exister
+        (une pour les mentors, une pour les mentorés). Idempotent : appelé à chaque démarrage.
+
+        L'accès à une communauté se fait par RÔLE (`can_access_group`), pas par appartenance :
+        tout mentor / mentoré inscrit la voit tout de suite, et l'admin voit toutes les communautés.
+        """
+        result: list[Group] = []
+        for name, ctype in DEFAULT_COMMUNITIES:
+            existing = await self.list_groups(limit=None, is_community=True, community_type=ctype)
+            if existing:
+                result.append(existing[0])
+                continue
+            created = await self.create_group(
+                name=name, is_community=True, community_type=ctype,
+                mentores_id=json.dumps([]), n_member=0,
+            )
+            if created is not None:
+                result.append(created)
+        return result
 
     async def create_hub_docs(self, session=None, **kwargs) -> HubDoc | None:
         await self._check_hubdoc_consistency(kwargs)

@@ -1,33 +1,57 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Created on Wed Oct 28 07:29:19 2026
+Hachage des mots de passe et phrases secrètes : bcrypt(sha256_hex(secret)).
 
-@author: hounsousamuel
+- Le SHA-256 (hexadécimal, 64 caractères) passe AVANT bcrypt : la limite de 72 octets
+  de bcrypt ne tronque / ne refuse plus les secrets longs ou accentués.
+- bcrypt est volontairement lent (CPU) : dans l'API on utilise les versions `a*`
+  (`ahashpw`, `acheckpw`) qui l'exécutent dans un thread (asyncio.to_thread) pour ne pas
+  bloquer la boucle d'événements. Les versions synchrones restent pour les scripts / tests.
+
+⚠️ Les hash créés AVANT ce changement (bcrypt direct) ne sont plus valides :
+   recréer la base de dev (create_admin.py + seed_demo.py --reset).
 """
+
+import asyncio
+import hashlib
 
 import bcrypt
 
-def hashpw(password:str):
-    if isinstance(password, str):
-        password = password.encode()
-    
-    return bcrypt.hashpw(password, bcrypt.gensalt())
 
-def checkpw(password:str, hashed:bytes):
+def _prehash(password: str | bytes) -> bytes:
     if isinstance(password, str):
         password = password.encode()
-    
+    return hashlib.sha256(password).hexdigest().encode()
+
+
+def hashpw(password: str | bytes) -> bytes:
+    return bcrypt.hashpw(_prehash(password), bcrypt.gensalt())
+
+
+def checkpw(password: str | bytes, hashed: str | bytes) -> bool:
     if isinstance(hashed, str):
         hashed = hashed.encode()
-            
-    return bcrypt.checkpw(password=password, hashed_password=hashed)
+    try:
+        return bcrypt.checkpw(_prehash(password), hashed)
+    except ValueError:      # hash mal formé
+        return False
+
+
+async def ahashpw(password: str | bytes) -> bytes:
+    """hashpw dans un thread (ne bloque pas la boucle asyncio)."""
+    return await asyncio.to_thread(hashpw, password)
+
+
+async def acheckpw(password: str | bytes, hashed: str | bytes) -> bool:
+    """checkpw dans un thread (ne bloque pas la boucle asyncio)."""
+    return await asyncio.to_thread(checkpw, password, hashed)
+
 
 def checksalt(salt):
     try:
         salt = salt.encode() if isinstance(salt, str) else salt
-        password = "password".encode()
-        bcrypt.hashpw(password, salt)
+        bcrypt.hashpw(b"password", salt)
         return True
     except Exception:
         return False

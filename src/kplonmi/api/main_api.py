@@ -7,7 +7,6 @@ Created on Wed Oct 28 09:13:17 2026
 """
 
 import os
-import shutil
 from contextlib import asynccontextmanager
 from slowapi.errors import RateLimitExceeded
 from fastapi.staticfiles import StaticFiles
@@ -17,7 +16,7 @@ from fastapi.responses import JSONResponse, FileResponse
 
 from kplonmi.api.state import get_db_manager
 from kplonmi.utils.limiter import limiter, get_remote_address
-from kplonmi.configs.config import ALLOWED_ORIGINS, LIMITE, PROFILE_DIR, DEFAULT_PROFILE
+from kplonmi.configs.config import ALLOWED_ORIGINS, LIMITE
 from kplonmi.configs.frontend_config import (
     REACT_EXISTS, BUILD_DIR, BUILD_URL, STATIC_URL,
     STATIC_DIR, INDEX_FILE
@@ -32,11 +31,6 @@ from kplonmi.api.ws_router import router as ws_router
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     db_m = await get_db_manager()
-    # Photo de profil par défaut (versionnée dans assets/, car upload_files/ est ignoré par Git)
-    default_avatar = os.path.join(PROFILE_DIR, DEFAULT_PROFILE)
-    bundled = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", DEFAULT_PROFILE)
-    if not os.path.isfile(default_avatar) and os.path.isfile(bundled):
-        shutil.copyfile(bundled, default_avatar)
     # Communautés mentors / mentorés : toujours présentes
     await db_m.ensure_default_communities()
     from kplonmi.utils.periodic_tasks import PeriodicTasks

@@ -86,4 +86,7 @@ tmp/
 *.tar
 src/k.tar
 *.tar
-src/kplonmi/upload_files
+src/kplonmi/upload_files/*
+!src/kplonmi/upload_files/profiles/
+src/kplonmi/upload_files/profiles/*
+!src/kplonmi/upload_files/profiles/default.jpeg

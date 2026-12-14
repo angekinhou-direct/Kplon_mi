@@ -5,6 +5,7 @@ import { useTheme, THEMES } from "@/context/ThemeContext";
 import { getConfig } from "@/config/config";
 import { useHotkeys } from "@/hooks/useHotkeys";
 import Avatar from "./Avatar";
+import BrandLogo from "./BrandLogo";
 import Icon from "./Icons";
 import { useUnread } from "@/context/UnreadContext";
 import { useInstall } from "@/hooks/useInstall";
@@ -58,7 +59,7 @@ export default function Layout() {
       <header className="topbar">
         <div className="container topbar-inner">
           <Link to="/" className="brand">
-            <span className="brand-logo" aria-hidden="true">K</span>
+            <BrandLogo size={36} />
             <span className="brand-name">{name}</span>
           </Link>
 
@@ -170,11 +171,11 @@ export default function Layout() {
                     </option>
                   ))}
                 </select>
-                <Link to="/login" className="btn btn-sm">
-                  Connexion
+                <Link to="/login" className="btn btn-ghost btn-sm">
+                  Se connecter
                 </Link>
                 <Link to="/signup" className="btn btn-sm btn-primary">
-                  S'inscrire
+                  Commencer
                 </Link>
               </>
             )}
@@ -189,7 +190,7 @@ export default function Layout() {
       <footer className="footer">
         <div className="container footer-inner">
           <span>
-            © {new Date().getFullYear()} {name}
+            © {new Date().getFullYear()} {name} · Solidarité Universitaire Béninoise
           </span>
           <nav aria-label="Liens utiles">
             <Link to="/help">Aide</Link>

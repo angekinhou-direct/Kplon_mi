@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 export const THEMES = [
-  { id: "clair", label: "Clair", swatch: "linear-gradient(135deg,#4f46e5,#9a5cf3)" },
-  { id: "sombre", label: "Sombre", swatch: "linear-gradient(135deg,#12152a,#8b82ff)" },
+  { id: "clair", label: "Clair (KPLON MI)", swatch: "linear-gradient(135deg,#00450d,#006e2f)" },
+  { id: "sombre", label: "Sombre", swatch: "linear-gradient(135deg,#12152a,#4ae176)" },
   { id: "ocean", label: "Océan", swatch: "linear-gradient(135deg,#0369a1,#0891b2)" },
   { id: "foret", label: "Forêt", swatch: "linear-gradient(135deg,#137a3b,#0d7f78)" },
   { id: "aurore", label: "Aurore", swatch: "linear-gradient(135deg,#e11d48,#ea580c)" },
@@ -39,9 +39,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", applied);
-    // La barre du navigateur mobile prend la couleur du thème
     const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bg || "#4f46e5");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bg || "#00450d");
   }, [applied]);
 
   const setTheme = useCallback((t: ThemeChoice) => {

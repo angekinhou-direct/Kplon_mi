@@ -7,7 +7,7 @@
 .topbar { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 1px 8px rgb(0 0 0 / 0.04); padding-top: env(safe-area-inset-top); }
 .topbar-inner { display: flex; align-items: center; gap: var(--sp-4); height: var(--topbar-h); }
 .brand { display: flex; align-items: center; gap: 0.65rem; color: var(--primary); font-family: var(--font-display); font-weight: 800; font-size: 1.12rem; letter-spacing: -0.02em; text-decoration: none !important; flex: none; }
-.brand-logo { display: inline-grid; place-items: center; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 12px -4px var(--glow); transition: transform var(--ease-out); flex: none; }
+.brand-logo { display: inline-grid; place-items: center; border-radius: 10px; overflow: hidden; background: #ffffff; padding: 2px; border: 1px solid var(--border); box-shadow: 0 4px 12px -4px var(--glow); transition: transform var(--ease-out); flex: none; }
 .brand:hover .brand-logo { transform: scale(1.04); }
 .nav-desktop { display: flex; gap: 4px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .nav-desktop::-webkit-scrollbar { display: none; }

@@ -458,7 +458,7 @@ async def list_users(
 
 @router.post("/group/get")
 @limiter.limit(f"{LIMITE}/minute")
-async def get_group(request: Request, data: GetGroupData):
+async def get_group(request: Request, data: GetGroupData, me: KplonmiUser = Depends(get_current_user)):
     try:
         db_m = await get_db_manager()
         groups = await db_m.list_groups(ids=[data.group_id], limit=1)
@@ -482,7 +482,7 @@ async def get_group(request: Request, data: GetGroupData):
 
 @router.post("/group/list")
 @limiter.limit(f"{LIMITE}/minute")
-async def list_groups(request: Request, data: ListGroupsData):
+async def list_groups(request: Request, data: ListGroupsData, me: KplonmiUser = Depends(get_current_user)):
     try:
         db_m = await get_db_manager()
         kwargs = {"limit": data.limit, "offset": data.offset}
@@ -506,7 +506,7 @@ async def list_groups(request: Request, data: ListGroupsData):
 
 @router.post("/group/list_without_mentor")
 @limiter.limit(f"{LIMITE}/minute")
-async def list_groups_without_mentor(request: Request, data: ListGroupsWithoutMentorData):
+async def list_groups_without_mentor(request: Request, data: ListGroupsWithoutMentorData, me: KplonmiUser = Depends(get_current_user)):
     try:
         db_m = await get_db_manager()
         groups = await db_m.list_mentores_groups_without_mentor(
@@ -527,7 +527,7 @@ async def list_groups_without_mentor(request: Request, data: ListGroupsWithoutMe
 
 @router.post("/group/list_available_mentors")
 @limiter.limit(f"{LIMITE}/minute")
-async def list_available_mentors(request: Request, data: ListAvailableMentorsData):
+async def list_available_mentors(request: Request, data: ListAvailableMentorsData, me: KplonmiUser = Depends(get_current_user)):
     try:
         db_m = await get_db_manager()
         results = await db_m.list_available_mentor()

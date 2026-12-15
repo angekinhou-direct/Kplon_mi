@@ -1,4 +1,4 @@
-export function confetti() {
+export function confetti(count = 70) {
   const colors = ["#00450d", "#1b5e20", "#006e2f", "#6bff8f", "#acf4a4", "#333a4f"];
   const c = document.createElement("canvas");
   c.className = "confetti";
@@ -7,7 +7,7 @@ export function confetti() {
   if (!ctx) { c.remove(); return; }
   c.width = innerWidth;
   c.height = innerHeight;
-  const parts = Array.from({ length: 70 }, () => ({
+  const parts = Array.from({ length: count }, () => ({
     x: Math.random() * c.width,
     y: -20 - Math.random() * 140,
     vx: (Math.random() - 0.5) * 4,
